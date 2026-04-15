@@ -1,0 +1,111 @@
+name: Mobile release
+
+on:
+  push:
+    branches: [main, dev]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: mobile-release-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Install MAUI Android workload
+        run: dotnet workload install maui-android
+
+      - name: Restore
+        run: dotnet restore neegde-maui/neegde-maui.csproj
+
+      - name: Publish Android APK
+        run: |
+          dotnet publish neegde-maui/neegde-maui.csproj \
+            -f net10.0-android \
+            -c Release
+
+      - name: Collect & rename APK
+        run: |
+          VERSION=$(grep -oP '(?<=<ApplicationDisplayVersion>)[^<]+' neegde-maui/neegde-maui.csproj)
+          mkdir -p dist
+          APK=$(find neegde-maui/bin/Release/net10.0-android -name '*.apk' | head -1)
+          if [ -z "$APK" ]; then
+            echo "APK not found"; exit 1
+          fi
+          cp "$APK" "dist/neegde-android-${VERSION}.apk"
+          echo "APK: dist/neegde-android-${VERSION}.apk"
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-apk
+          path: dist/*.apk
+          if-no-files-found: error
+
+  publish:
+    needs: [build-android]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: release
+          pattern: android-apk
+          merge-multiple: true
+
+      - name: List release files
+        run: find release -type f
+
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          set -e
+          REPO="${{ github.repository }}"
+          VERSION=$(grep -oP '(?<=<ApplicationDisplayVersion>)[^<]+' neegde-maui/neegde-maui.csproj)
+
+          if [ "$REF_NAME" = "dev" ]; then
+            TITLE="${VERSION}-dev"
+            TAG="v${VERSION}-dev"
+            PRERELEASE=(--prerelease)
+          else
+            TITLE="${VERSION}"
+            TAG="v${VERSION}"
+            PRERELEASE=()
+          fi
+
+          gh release delete "$TAG" --repo "$REPO" --yes 2>/dev/null || true
+          gh api --method DELETE -H "Accept: application/vnd.github+json" \
+            "/repos/$REPO/git/refs/tags/$TAG" 2>/dev/null || true
+
+          mapfile -t FILES < <(find release -type f -name '*.apk' | sort)
+          if [ ${#FILES[@]} -eq 0 ]; then
+            echo "No APK files found under release/"; exit 1
+          fi
+
+          NOTES="Автоматическая сборка с ветки \`${REF_NAME}\`.\n\n**Версия:** \`${VERSION}\`\n**Коммит:** \`${{ github.sha }}\`"
+
+          gh release create "$TAG" \
+            --repo "$REPO" \
+            --target "${{ github.sha }}" \
+            --title "$TITLE" \
+            --notes "$(printf '%b' "$NOTES")" \
+            "${PRERELEASE[@]}" \
+            "${FILES[@]}"
