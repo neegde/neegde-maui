@@ -4,18 +4,38 @@
              xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
              x:Class="neegde_maui.Pages.PlayerPage"
              Title="Плеер">
-    <Grid RowDefinitions="Auto,*,Auto,Auto" Padding="16" RowSpacing="12">
+    <Grid RowDefinitions="Auto,*,Auto,Auto,Auto,Auto" Padding="16" RowSpacing="12">
         <Label x:Name="TrackTitle" FontSize="18" FontAttributes="Bold" LineBreakMode="TailTruncation" />
         <toolkit:MediaElement x:Name="Player"
                               Grid.Row="1"
                               ShouldAutoPlay="True"
-                              ShouldShowPlaybackControls="True"
+                              ShouldShowPlaybackControls="False"
                               PositionChanged="OnPositionChanged" />
-        <HorizontalStackLayout Grid.Row="2" Spacing="8">
-            <Button Text="Лайк" Clicked="OnLikeClicked" />
-            <Button Text="Экспорт (Share)" Clicked="OnShareClicked" />
-            <Button Text="Следующий" Clicked="OnNextClicked" />
+
+        <Grid Grid.Row="2" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+            <Label x:Name="CurrentTimeLabel" Text="00:00" VerticalOptions="Center" />
+            <Slider x:Name="SeekSlider"
+                    Grid.Column="1"
+                    Minimum="0"
+                    Maximum="1"
+                    Value="0"
+                    DragStarted="OnSeekDragStarted"
+                    DragCompleted="OnSeekDragCompleted" />
+            <Label x:Name="DurationLabel" Grid.Column="2" Text="00:00" VerticalOptions="Center" />
+        </Grid>
+
+        <HorizontalStackLayout Grid.Row="3" Spacing="8">
+            <Button x:Name="PrevButton" Text="Пред." Clicked="OnPrevClicked" />
+            <Button x:Name="Back10Button" Text="-10с" Clicked="OnSeekBackClicked" />
+            <Button x:Name="PlayPauseButton" Text="Пауза" Clicked="OnPlayPauseClicked" />
+            <Button x:Name="Forward10Button" Text="+10с" Clicked="OnSeekForwardClicked" />
+            <Button x:Name="NextButton" Text="След." Clicked="OnNextClicked" />
         </HorizontalStackLayout>
-        <Label x:Name="StatusLabel" Grid.Row="3" FontSize="12" TextColor="{StaticResource Gray500}" />
+
+        <HorizontalStackLayout Grid.Row="4" Spacing="8">
+            <Button x:Name="LikeButton" Text="Лайк" Clicked="OnLikeClicked" />
+            <Button x:Name="ShareButton" Text="Экспорт (Share)" Clicked="OnShareClicked" />
+        </HorizontalStackLayout>
+        <Label x:Name="StatusLabel" Grid.Row="5" FontSize="12" TextColor="{StaticResource Gray500}" />
     </Grid>
 </ContentPage>

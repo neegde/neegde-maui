@@ -1,9 +1,12 @@
 using Neegde.Core.Rutracker;
+using System.Threading;
 
 namespace neegde_maui.Pages;
 
 public partial class SearchPage : ContentPage
 {
+    int _isSelectingResult;
+
     public SearchPage()
     {
         InitializeComponent();
@@ -31,11 +34,22 @@ public partial class SearchPage : ContentPage
 
     async void OnResultSelected(object? sender, SelectionChangedEventArgs e)
     {
-        if (e.CurrentSelection.FirstOrDefault() is not RutrackerSearchResult r)
+        if (Interlocked.Exchange(ref _isSelectingResult, 1) == 1)
+        {
+            ResultsView.SelectedItem = null;
             return;
-        ResultsView.SelectedItem = null;
+        }
+
         try
         {
+            ResultsView.IsEnabled = false;
+            if (e.CurrentSelection.FirstOrDefault() is not RutrackerSearchResult r)
+            {
+                ResultsView.SelectedItem = null;
+                return;
+            }
+
+            ResultsView.SelectedItem = null;
             await Session.Torrents.EnsureInitializedAsync();
             await Session.LoadTorrentFromRutrackerAsync(r.TopicId);
             await Shell.Current.GoToAsync("//tracks");
@@ -43,6 +57,11 @@ public partial class SearchPage : ContentPage
         catch (Exception ex)
         {
             await DisplayAlert("Ошибка", ex.Message, "OK");
+        }
+        finally
+        {
+            ResultsView.IsEnabled = true;
+            Interlocked.Exchange(ref _isSelectingResult, 0);
         }
     }
 }

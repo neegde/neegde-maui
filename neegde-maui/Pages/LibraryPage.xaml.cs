@@ -1,13 +1,18 @@
+using System.Threading;
+
 namespace neegde_maui.Pages;
 
 public partial class LibraryPage : ContentPage
 {
+    int _isSelectingLike;
+
     public LibraryPage()
     {
         InitializeComponent();
     }
 
     LikedTracksStore Store => NeegdeMauiServices.Get<LikedTracksStore>();
+    NeegdeAppSession Session => NeegdeMauiServices.Get<NeegdeAppSession>();
 
     protected override async void OnAppearing()
     {
@@ -30,6 +35,37 @@ public partial class LibraryPage : ContentPage
         finally
         {
             RefreshHost.IsRefreshing = false;
+        }
+    }
+
+    async void OnLikeSelected(object? sender, SelectionChangedEventArgs e)
+    {
+        if (Interlocked.Exchange(ref _isSelectingLike, 1) == 1)
+        {
+            LikesView.SelectedItem = null;
+            return;
+        }
+
+        if (e.CurrentSelection.FirstOrDefault() is not LikedTrackRow row)
+        {
+            LikesView.SelectedItem = null;
+            Interlocked.Exchange(ref _isSelectingLike, 0);
+            return;
+        }
+
+        LikesView.SelectedItem = null;
+        try
+        {
+            await Session.PlayLikedFromActiveQueueAsync(row.InfoHash, row.FilePath, row.TopicId);
+            await Shell.Current.GoToAsync("//player");
+        }
+        catch (Exception ex)
+        {
+            await DisplayAlert("Лайкнутые", ex.Message, "OK");
+        }
+        finally
+        {
+            Interlocked.Exchange(ref _isSelectingLike, 0);
         }
     }
 }

@@ -1,9 +1,12 @@
 using MonoTorrent;
+using System.Threading;
 
 namespace neegde_maui.Pages;
 
 public partial class TorrentTracksPage : ContentPage
 {
+    int _isSelectingFile;
+
     public TorrentTracksPage()
     {
         InitializeComponent();
@@ -15,6 +18,7 @@ public partial class TorrentTracksPage : ContentPage
     {
         base.OnAppearing();
         Refresh();
+        Session.PropertyChanged -= OnSessionPropertyChanged;
         Session.PropertyChanged += OnSessionPropertyChanged;
     }
 
@@ -38,17 +42,33 @@ public partial class TorrentTracksPage : ContentPage
 
     async void OnFileSelected(object? sender, SelectionChangedEventArgs e)
     {
-        if (e.CurrentSelection.FirstOrDefault() is not ITorrentManagerFile file)
+        if (Interlocked.Exchange(ref _isSelectingFile, 1) == 1)
+        {
+            FilesView.SelectedItem = null;
             return;
-        FilesView.SelectedItem = null;
+        }
+
         try
         {
+            FilesView.IsEnabled = false;
+            if (e.CurrentSelection.FirstOrDefault() is not ITorrentManagerFile file)
+            {
+                FilesView.SelectedItem = null;
+                return;
+            }
+
+            FilesView.SelectedItem = null;
             await Session.PlayFileAsync(file);
             await Shell.Current.GoToAsync("//player");
         }
         catch (Exception ex)
         {
             await DisplayAlert("Ошибка", ex.Message, "OK");
+        }
+        finally
+        {
+            FilesView.IsEnabled = true;
+            Interlocked.Exchange(ref _isSelectingFile, 0);
         }
     }
 }

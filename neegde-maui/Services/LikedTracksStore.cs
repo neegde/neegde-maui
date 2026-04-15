@@ -33,6 +33,8 @@ public sealed class LikedTracksStore : IAsyncDisposable
                     """;
                 await cmd.ExecuteNonQueryAsync().ConfigureAwait(false);
             }
+
+            await EnsureTopicIdColumnAsync(_connection).ConfigureAwait(false);
         }
 
         return _connection;
@@ -42,7 +44,7 @@ public sealed class LikedTracksStore : IAsyncDisposable
     {
         var cx = await OpenAsync().ConfigureAwait(false);
         await using var cmd = cx.CreateCommand();
-        cmd.CommandText = "SELECT info_hash, file_path, title, liked_at FROM liked_tracks ORDER BY liked_at DESC;";
+        cmd.CommandText = "SELECT info_hash, file_path, title, liked_at, topic_id FROM liked_tracks ORDER BY liked_at DESC;";
         var list = new List<LikedTrackRow>();
         await using var r = await cmd.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);
         while (await r.ReadAsync(cancellationToken).ConfigureAwait(false))
@@ -51,13 +53,14 @@ public sealed class LikedTracksStore : IAsyncDisposable
                 r.GetString(0),
                 r.GetString(1),
                 r.GetString(2),
-                r.GetString(3)));
+                r.GetString(3),
+                r.IsDBNull(4) ? null : r.GetInt32(4)));
         }
 
         return list;
     }
 
-    public async Task ToggleAsync(string infoHash, string filePath, string title, CancellationToken cancellationToken = default)
+    public async Task ToggleAsync(string infoHash, string filePath, string title, int? topicId, CancellationToken cancellationToken = default)
     {
         var cx = await OpenAsync().ConfigureAwait(false);
         await using var exists = cx.CreateCommand();
@@ -77,13 +80,14 @@ public sealed class LikedTracksStore : IAsyncDisposable
         {
             await using var ins = cx.CreateCommand();
             ins.CommandText = """
-                INSERT INTO liked_tracks (info_hash, file_path, title, liked_at)
-                VALUES ($h, $p, $t, $d);
+                INSERT INTO liked_tracks (info_hash, file_path, title, liked_at, topic_id)
+                VALUES ($h, $p, $t, $d, $topicId);
                 """;
             ins.Parameters.AddWithValue("$h", infoHash);
             ins.Parameters.AddWithValue("$p", filePath);
             ins.Parameters.AddWithValue("$t", title);
             ins.Parameters.AddWithValue("$d", DateTimeOffset.UtcNow.ToString("O"));
+            ins.Parameters.AddWithValue("$topicId", (object?)topicId ?? DBNull.Value);
             await ins.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
         }
     }
@@ -106,6 +110,31 @@ public sealed class LikedTracksStore : IAsyncDisposable
             _connection = null;
         }
     }
+
+    static async Task EnsureTopicIdColumnAsync(SqliteConnection connection)
+    {
+        await using var check = connection.CreateCommand();
+        check.CommandText = "PRAGMA table_info(liked_tracks);";
+        var hasTopicId = false;
+        await using (var reader = await check.ExecuteReaderAsync().ConfigureAwait(false))
+        {
+            while (await reader.ReadAsync().ConfigureAwait(false))
+            {
+                if (string.Equals(reader.GetString(1), "topic_id", StringComparison.OrdinalIgnoreCase))
+                {
+                    hasTopicId = true;
+                    break;
+                }
+            }
+        }
+
+        if (hasTopicId)
+            return;
+
+        await using var alter = connection.CreateCommand();
+        alter.CommandText = "ALTER TABLE liked_tracks ADD COLUMN topic_id INTEGER NULL;";
+        await alter.ExecuteNonQueryAsync().ConfigureAwait(false);
+    }
 }
 
-public sealed record LikedTrackRow(string InfoHash, string FilePath, string Title, string LikedAt);
+public sealed record LikedTrackRow(string InfoHash, string FilePath, string Title, string LikedAt, int? TopicId);

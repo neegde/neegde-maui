@@ -6,7 +6,7 @@
     <Grid RowDefinitions="Auto,*" Padding="16">
         <Label Text="Лайкнутые треки (повторное открытие раздачи — из поиска)" FontAttributes="Italic" TextColor="{StaticResource Gray500}" />
         <RefreshView x:Name="RefreshHost" Grid.Row="1" Refreshing="OnRefreshing">
-            <CollectionView x:Name="LikesView">
+            <CollectionView x:Name="LikesView" SelectionMode="Single" SelectionChanged="OnLikeSelected">
                 <CollectionView.ItemTemplate>
                     <DataTemplate>
                         <VerticalStackLayout Padding="0,10" Spacing="4">

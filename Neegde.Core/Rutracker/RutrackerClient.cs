@@ -139,6 +139,36 @@ public sealed class RutrackerClient : IDisposable
             c.Name.Equals("bb_session", StringComparison.OrdinalIgnoreCase));
     }
 
+    /// <summary>Импортировать cookies (например, после ручного входа через WebView).</summary>
+    public void ImportCookies(IEnumerable<Cookie> cookies)
+    {
+        ArgumentNullException.ThrowIfNull(cookies);
+
+        var forumUri = new Uri(BaseForumUrl);
+        foreach (var cookie in cookies)
+        {
+            if (string.IsNullOrWhiteSpace(cookie.Name))
+                continue;
+
+            var normalized = new Cookie(cookie.Name, cookie.Value, string.IsNullOrWhiteSpace(cookie.Path) ? "/" : cookie.Path)
+            {
+                Domain = string.IsNullOrWhiteSpace(cookie.Domain) ? forumUri.Host : cookie.Domain,
+                HttpOnly = cookie.HttpOnly,
+                Secure = cookie.Secure,
+            };
+
+            try
+            {
+                _handler.CookieContainer.Add(normalized);
+            }
+            catch (CookieException)
+            {
+                // Фолбэк для "кривых" доменов (например, с ведущей точкой или без) из внешних источников.
+                _handler.CookieContainer.Add(forumUri, normalized);
+            }
+        }
+    }
+
     public async Task<IReadOnlyList<RutrackerSearchResult>> SearchAsync(string query, CancellationToken cancellationToken = default)
     {
         var url = Combine(BaseForumUrl, $"tracker.php?nm={Uri.EscapeDataString(query)}");

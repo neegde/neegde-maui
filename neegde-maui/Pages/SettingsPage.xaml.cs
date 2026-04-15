@@ -64,4 +64,9 @@ public partial class SettingsPage : ContentPage
             await DisplayAlert("Ошибка", ex.Message, "OK");
         }
     }
+
+    async void OnWebLoginClicked(object? sender, EventArgs e)
+    {
+        await Navigation.PushAsync(new RutrackerWebLoginPage());
+    }
 }

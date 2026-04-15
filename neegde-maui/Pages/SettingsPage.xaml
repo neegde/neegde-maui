@@ -11,6 +11,7 @@
             <Entry x:Name="UserEntry" Placeholder="Логин" />
             <Entry x:Name="PassEntry" Placeholder="Пароль" IsPassword="True" />
             <Button Text="Войти на Rutracker" Clicked="OnLoginClicked" />
+            <Button Text="Войти через WebView (капча)" Clicked="OnWebLoginClicked" />
             <Label x:Name="LoginStatus" TextColor="{StaticResource Gray500}" />
 
             <Label Text="Кэш" FontAttributes="Bold" FontSize="18" Margin="0,16,0,0" />

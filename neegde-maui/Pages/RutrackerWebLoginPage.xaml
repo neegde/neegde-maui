@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="neegde_maui.Pages.RutrackerWebLoginPage"
+             Title="Rutracker Web Login">
+    <Grid Padding="12" RowDefinitions="Auto,Auto,*,Auto" RowSpacing="10">
+        <Label Text="Войдите на Rutracker в окне ниже (включая капчу), затем нажмите «Применить сессию»."
+               FontSize="12"
+               TextColor="{StaticResource Gray500}" />
+        <Label x:Name="StatusLabel" Grid.Row="1" TextColor="{StaticResource Gray500}" />
+        <WebView x:Name="LoginWebView" Grid.Row="2" Navigated="OnWebNavigated" />
+        <HorizontalStackLayout Grid.Row="3" Spacing="8">
+            <Button Text="Обновить" Clicked="OnRefreshClicked" />
+            <Button Text="Применить сессию" Clicked="OnApplySessionClicked" />
+        </HorizontalStackLayout>
+    </Grid>
+</ContentPage>
