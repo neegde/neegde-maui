@@ -72,7 +72,8 @@
                                     Style="{StaticResource SecondaryButton}"
                                     Clicked="OnPrevClicked" />
                             <Button x:Name="Back10Button"
-                                    Text="⏪ 10"
+                                    Text="-10"
+                                    FontSize="12"
                                     Grid.Column="1"
                                     Style="{StaticResource SecondaryButton}"
                                     Clicked="OnSeekBackClicked" />
@@ -82,7 +83,8 @@
                                     Style="{StaticResource PrimaryButton}"
                                     Clicked="OnPlayPauseClicked" />
                             <Button x:Name="Forward10Button"
-                                    Text="10 ⏩"
+                                    Text="+10"
+                                    FontSize="12"
                                     Grid.Column="3"
                                     Style="{StaticResource SecondaryButton}"
                                     Clicked="OnSeekForwardClicked" />

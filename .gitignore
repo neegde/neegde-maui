@@ -12,3 +12,4 @@
 .tmp-*
 *.tmp
 *.csproj.user
+/neegde-maui/neegde-maui.csproj.user
