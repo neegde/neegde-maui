@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="neegde_maui.Pages.TorrentTracksPage"
+             Title="Треки">
+    <Grid RowDefinitions="Auto,*" Padding="16" RowSpacing="8">
+        <Label x:Name="HeaderLabel" FontAttributes="Bold" />
+        <CollectionView x:Name="FilesView" Grid.Row="1" SelectionMode="Single" SelectionChanged="OnFileSelected">
+            <CollectionView.ItemTemplate>
+                <DataTemplate>
+                    <Label Padding="0,10" Text="{Binding Path}" LineBreakMode="MiddleTruncation" />
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+    </Grid>
+</ContentPage>

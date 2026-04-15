@@ -1,0 +1,11 @@
+.vs
+.vscode
+**/bin/
+**/obj/
+/bin
+/obj
+/Properties
+/Resources
+/Resources.Designer.cs
+/Resources.resx
+/Resources.Designer.cs

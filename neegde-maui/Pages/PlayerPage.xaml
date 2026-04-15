@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             x:Class="neegde_maui.Pages.PlayerPage"
+             Title="Плеер">
+    <Grid RowDefinitions="Auto,*,Auto,Auto" Padding="16" RowSpacing="12">
+        <Label x:Name="TrackTitle" FontSize="18" FontAttributes="Bold" LineBreakMode="TailTruncation" />
+        <toolkit:MediaElement x:Name="Player"
+                              Grid.Row="1"
+                              ShouldAutoPlay="True"
+                              ShouldShowPlaybackControls="True"
+                              PositionChanged="OnPositionChanged" />
+        <HorizontalStackLayout Grid.Row="2" Spacing="8">
+            <Button Text="Лайк" Clicked="OnLikeClicked" />
+            <Button Text="Экспорт (Share)" Clicked="OnShareClicked" />
+            <Button Text="Следующий" Clicked="OnNextClicked" />
+        </HorizontalStackLayout>
+        <Label x:Name="StatusLabel" Grid.Row="3" FontSize="12" TextColor="{StaticResource Gray500}" />
+    </Grid>
+</ContentPage>

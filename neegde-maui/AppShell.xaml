@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Shell
+    x:Class="neegde_maui.AppShell"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:pages="clr-namespace:neegde_maui.Pages"
+    Shell.FlyoutBehavior="Flyout"
+    Title="Neegde">
+
+    <ShellContent
+        Title="Поиск"
+        Icon="{StaticResource IconProjects}"
+        ContentTemplate="{DataTemplate pages:SearchPage}"
+        Route="search" />
+
+    <ShellContent
+        Title="Треки"
+        Icon="{StaticResource IconDashboard}"
+        ContentTemplate="{DataTemplate pages:TorrentTracksPage}"
+        Route="tracks" />
+
+    <ShellContent
+        Title="Плеер"
+        ContentTemplate="{DataTemplate pages:PlayerPage}"
+        Route="player" />
+
+    <ShellContent
+        Title="Библиотека"
+        Icon="{StaticResource IconMeta}"
+        ContentTemplate="{DataTemplate pages:LibraryPage}"
+        Route="library" />
+
+    <ShellContent
+        Title="Настройки"
+        ContentTemplate="{DataTemplate pages:SettingsPage}"
+        Route="settings" />
+
+    <Shell.FlyoutFooter>
+        <Grid Padding="15" ColumnDefinitions="*,*" ColumnSpacing="8">
+            <Button Text="Светлая" Clicked="OnLightTheme" />
+            <Button Grid.Column="1" Text="Тёмная" Clicked="OnDarkTheme" />
+        </Grid>
+    </Shell.FlyoutFooter>
+</Shell>

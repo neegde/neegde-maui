@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="Neegde.Core/Neegde.Core.csproj" />
+  <Project Path="neegde-maui/neegde-maui.csproj" />
+</Solution>

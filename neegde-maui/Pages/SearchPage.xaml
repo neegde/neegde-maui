@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="neegde_maui.Pages.SearchPage"
+             Title="Поиск">
+    <Grid RowDefinitions="Auto,Auto,*" Padding="16" RowSpacing="12">
+        <Entry x:Name="QueryEntry" Placeholder="Поиск музыки на Rutracker" ReturnType="Search" />
+        <Button Grid.Row="1" Text="Искать" Clicked="OnSearchClicked" />
+        <CollectionView x:Name="ResultsView" Grid.Row="2" SelectionMode="Single" SelectionChanged="OnResultSelected">
+            <CollectionView.ItemTemplate>
+                <DataTemplate>
+                    <Grid Padding="0,8" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+                        <VerticalStackLayout Spacing="2">
+                            <Label Text="{Binding Title}" LineBreakMode="TailTruncation" MaxLines="2" />
+                            <Label Text="{Binding Category}" FontSize="11" TextColor="{StaticResource Gray500}" LineBreakMode="TailTruncation" MaxLines="1" />
+                        </VerticalStackLayout>
+                        <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="0">
+                            <Label Text="{Binding Seeders, StringFormat='S {0}'}" FontSize="12" HorizontalTextAlignment="End" TextColor="{StaticResource Gray500}" />
+                            <Label Text="{Binding TopicId}" FontSize="10" HorizontalTextAlignment="End" TextColor="{StaticResource Gray400}" />
+                        </VerticalStackLayout>
+                    </Grid>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+    </Grid>
+</ContentPage>

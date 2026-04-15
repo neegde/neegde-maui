@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="neegde_maui.Pages.SettingsPage"
+             Title="Настройки">
+    <ScrollView Padding="16">
+        <VerticalStackLayout Spacing="16">
+            <Label Text="Rutracker" FontAttributes="Bold" FontSize="18" />
+            <Entry x:Name="MirrorEntry" Placeholder="https://rutracker.org/forum/" />
+            <Entry x:Name="ProxyEntry" Placeholder="HTTP-прокси (host:port), пусто = нет" />
+            <Entry x:Name="UserEntry" Placeholder="Логин" />
+            <Entry x:Name="PassEntry" Placeholder="Пароль" IsPassword="True" />
+            <Button Text="Войти на Rutracker" Clicked="OnLoginClicked" />
+            <Label x:Name="LoginStatus" TextColor="{StaticResource Gray500}" />
+
+            <Label Text="Кэш" FontAttributes="Bold" FontSize="18" Margin="0,16,0,0" />
+            <HorizontalStackLayout Spacing="12">
+                <Label Text="Лимит, МиБ" VerticalOptions="Center" />
+                <Stepper x:Name="CacheStepper" Minimum="50" Maximum="8192" Increment="50" ValueChanged="OnCacheChanged" />
+                <Label x:Name="CacheLabel" VerticalOptions="Center" />
+            </HorizontalStackLayout>
+            <Label x:Name="DataPathLabel" FontSize="12" TextColor="{StaticResource Gray500}" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>
