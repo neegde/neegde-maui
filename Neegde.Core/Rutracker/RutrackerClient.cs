@@ -228,7 +228,8 @@ public sealed class RutrackerClient : IDisposable
             var seeders = ExtractSeedersFromRow(tr);
             var sizeText = ExtractTorSizeText(tr);
             var seedsText = seeders > 0 ? seeders.ToString(System.Globalization.CultureInfo.InvariantCulture) : null;
-            list.Add(new RutrackerSearchResult(id.Value, title, category, seeders, sizeText, seedsText));
+            var coverUrl = ExtractCoverUrlFromRow(tr, BaseForumUrl);
+            list.Add(new RutrackerSearchResult(id.Value, title, category, seeders, sizeText, seedsText, coverUrl));
         }
 
         list.Sort((a, b) => b.Seeders.CompareTo(a.Seeders));
@@ -293,6 +294,29 @@ public sealed class RutrackerClient : IDisposable
             return null;
         var t = WebUtility.HtmlDecode(node.InnerText).Trim();
         return t.Length > 0 ? CollapseWs(t) : null;
+    }
+
+    static string? ExtractCoverUrlFromRow(HtmlNode tr, string baseUrl)
+    {
+        var imageNode = tr.SelectSingleNode(".//img[@src]");
+        if (imageNode is null)
+            return null;
+
+        var src = imageNode.GetAttributeValue("src", "").Trim();
+        if (src.Length == 0)
+            return null;
+
+        if (src.StartsWith("data:", StringComparison.OrdinalIgnoreCase))
+            return null;
+
+        try
+        {
+            return Combine(baseUrl, src);
+        }
+        catch
+        {
+            return null;
+        }
     }
 
     static bool TryParseDigits(string? s, out long value)

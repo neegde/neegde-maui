@@ -6,4 +6,5 @@ public sealed record RutrackerSearchResult(
     string? Category,
     long Seeders,
     string? SizeText,
-    string? SeedsText);
+    string? SeedsText,
+    string? CoverUrl);

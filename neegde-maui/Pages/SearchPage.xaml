@@ -7,27 +7,27 @@
     <Grid RowDefinitions="Auto,Auto,*,Auto"
           Padding="{StaticResource LayoutPadding}"
           RowSpacing="{StaticResource Space4}">
-        <VerticalStackLayout Spacing="{StaticResource Space1}">
-            <Label Text="Поиск по Rutracker"
-                   Style="{StaticResource PageTitle}" />
-            <Label Text="Стриминг без скачивания: выберите раздачу и откройте треки."
-                   Style="{StaticResource MutedText}" />
-        </VerticalStackLayout>
-
-        <Border Grid.Row="1"
-                Style="{StaticResource CardStyle}">
+        <Border Grid.Row="0"
+                Style="{StaticResource CardStyle}"
+                StrokeThickness="0"
+                Background="#3E2A1D">
             <Grid ColumnDefinitions="*,Auto"
                   ColumnSpacing="{StaticResource Space3}">
                 <Entry x:Name="QueryEntry"
-                       Placeholder="Название, исполнитель, альбом"
+                       Placeholder="Название группы или исполнителя..."
                        ReturnType="Search"
                        Style="{StaticResource SearchEntryStyle}" />
                 <Button Grid.Column="1"
-                        Text="Искать"
+                        x:Name="SearchButton"
+                        Text="Найти"
                         Style="{StaticResource PrimaryButton}"
                         Clicked="OnSearchClicked" />
             </Grid>
         </Border>
+
+        <Label Grid.Row="1"
+               Text="Результаты"
+               Style="{StaticResource PageTitle}" />
 
         <Border Grid.Row="2"
                 Style="{StaticResource CardStyle}">
@@ -36,18 +36,28 @@
                             SelectionChanged="OnResultSelected">
                 <CollectionView.ItemTemplate>
                     <DataTemplate>
-                        <Grid Padding="0,10"
-                              ColumnDefinitions="*,Auto"
+                        <Grid Padding="8"
+                              ColumnDefinitions="84,*,Auto"
                               RowDefinitions="Auto,Auto"
                               ColumnSpacing="{StaticResource Space3}">
-                            <VerticalStackLayout Spacing="{StaticResource Space1}">
+                            <Border WidthRequest="84"
+                                    HeightRequest="84"
+                                    StrokeThickness="0"
+                                    Background="{DynamicResource ThemeSurfaceMutedBrush}"
+                                    StrokeShape="RoundRectangle 10">
+                                <Image Source="{Binding CoverUrl}"
+                                       Aspect="AspectFill" />
+                            </Border>
+
+                            <VerticalStackLayout Grid.Column="1"
+                                                 Spacing="{StaticResource Space1}">
                                 <Label Text="{Binding Title}"
                                        Style="{StaticResource ListItemTitle}" />
                                 <Label Text="{Binding Category}"
                                        Style="{StaticResource MutedText}"
                                        MaxLines="1" />
                             </VerticalStackLayout>
-                            <VerticalStackLayout Grid.Column="1"
+                            <VerticalStackLayout Grid.Column="2"
                                                  VerticalOptions="Center"
                                                  Spacing="{StaticResource Space1}">
                                 <Label Text="{Binding Seeders, StringFormat='S {0}'}"
@@ -62,6 +72,24 @@
                 </CollectionView.ItemTemplate>
             </CollectionView>
         </Border>
+
+        <Grid Grid.RowSpan="4"
+              x:Name="BusyOverlay"
+              IsVisible="False"
+              BackgroundColor="#55000000"
+              InputTransparent="False">
+            <VerticalStackLayout HorizontalOptions="Center"
+                                 VerticalOptions="Center"
+                                 Spacing="{StaticResource Space2}">
+                <ActivityIndicator IsRunning="True"
+                                   Color="{DynamicResource ThemeActionPrimary}"
+                                   WidthRequest="36"
+                                   HeightRequest="36" />
+                <Label Text="Загрузка..."
+                       Style="{StaticResource MutedText}"
+                       HorizontalTextAlignment="Center" />
+            </VerticalStackLayout>
+        </Grid>
 
         <controls:MiniPlayerView Grid.Row="3" />
     </Grid>

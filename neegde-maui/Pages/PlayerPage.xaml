@@ -10,6 +10,18 @@
                     Padding="{StaticResource LayoutPadding}">
             <VerticalStackLayout Spacing="{StaticResource Space4}">
                 <Border Style="{StaticResource CardStyle}">
+                    <Border WidthRequest="220"
+                            HeightRequest="220"
+                            StrokeThickness="0"
+                            Background="{DynamicResource ThemeSurfaceMutedBrush}"
+                            StrokeShape="RoundRectangle 12"
+                            HorizontalOptions="Center">
+                        <Image x:Name="PlayerCoverImage"
+                               Aspect="AspectFill" />
+                    </Border>
+                </Border>
+
+                <Border Style="{StaticResource CardStyle}">
                     <VerticalStackLayout Spacing="{StaticResource Space1}">
                         <Label Text="Сейчас играет"
                                Style="{StaticResource MutedText}" />
@@ -55,27 +67,27 @@
                         <Grid ColumnDefinitions="*,*,*,*,*"
                               ColumnSpacing="{StaticResource Space2}">
                             <Button x:Name="PrevButton"
-                                    Text="Пред."
+                                    Text="&lt;&lt;"
                                     Grid.Column="0"
                                     Style="{StaticResource SecondaryButton}"
                                     Clicked="OnPrevClicked" />
                             <Button x:Name="Back10Button"
-                                    Text="-10с"
+                                    Text="⏪ 10"
                                     Grid.Column="1"
                                     Style="{StaticResource SecondaryButton}"
                                     Clicked="OnSeekBackClicked" />
                             <Button x:Name="PlayPauseButton"
-                                    Text="Пауза"
+                                    Text="||"
                                     Grid.Column="2"
                                     Style="{StaticResource PrimaryButton}"
                                     Clicked="OnPlayPauseClicked" />
                             <Button x:Name="Forward10Button"
-                                    Text="+10с"
+                                    Text="10 ⏩"
                                     Grid.Column="3"
                                     Style="{StaticResource SecondaryButton}"
                                     Clicked="OnSeekForwardClicked" />
                             <Button x:Name="NextButton"
-                                    Text="След."
+                                    Text="&gt;&gt;"
                                     Grid.Column="4"
                                     Style="{StaticResource SecondaryButton}"
                                     Clicked="OnNextClicked" />

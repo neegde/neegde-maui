@@ -3,11 +3,27 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="neegde_maui.Controls.MiniPlayerView"
              IsVisible="False">
-    <Border Style="{StaticResource CompactCardStyle}"
-            Margin="12,0,12,12">
-        <Grid ColumnDefinitions="*,Auto,Auto,Auto"
-              ColumnSpacing="{StaticResource Space2}">
-            <VerticalStackLayout Spacing="0">
+    <Border Margin="0"
+            Padding="12,8"
+            StrokeThickness="1"
+            Stroke="{DynamicResource ThemeBorderDefault}"
+            Background="{DynamicResource ThemeSurfaceRaisedBrush}">
+        <Grid RowDefinitions="Auto,Auto"
+              ColumnDefinitions="60,*,Auto,Auto,Auto,Auto,Auto"
+              RowSpacing="6"
+              ColumnSpacing="10">
+            <Border Grid.RowSpan="2"
+                    Background="{DynamicResource ThemeSurfaceMutedBrush}"
+                    StrokeThickness="0"
+                    StrokeShape="RoundRectangle 8">
+                <Label Text="♪"
+                       FontSize="18"
+                       HorizontalOptions="Center"
+                       VerticalOptions="Center"
+                       TextColor="{DynamicResource ThemeTextMuted}" />
+            </Border>
+
+            <VerticalStackLayout Grid.Column="1" Spacing="0">
                 <Label x:Name="TrackTitleLabel"
                        Text="Ничего не играет"
                        Style="{StaticResource ListItemTitle}"
@@ -18,18 +34,58 @@
                        MaxLines="1" />
             </VerticalStackLayout>
 
-            <Button Grid.Column="1"
+            <Button Grid.Column="2"
+                    Text="♡"
+                    FontSize="18"
+                    Style="{StaticResource GhostButton}"
+                    Clicked="OnLikeClicked" />
+            <Button Grid.Column="3"
                     Text="&lt;&lt;"
+                    FontSize="15"
                     Style="{StaticResource GhostButton}"
                     Clicked="OnPrevClicked" />
-            <Button Grid.Column="2"
+            <Button Grid.Column="4"
+                    x:Name="PlayPauseButton"
+                    Text="||"
+                    FontSize="16"
+                    WidthRequest="42"
+                    HeightRequest="42"
+                    CornerRadius="21"
+                    Style="{StaticResource PrimaryButton}"
+                    Clicked="OnPlayPauseClicked" />
+            <Button Grid.Column="5"
                     Text="&gt;&gt;"
+                    FontSize="15"
                     Style="{StaticResource GhostButton}"
                     Clicked="OnNextClicked" />
-            <Button Grid.Column="3"
+            <Button Grid.Column="6"
                     Text="Плеер"
+                    FontSize="12"
                     Style="{StaticResource SecondaryButton}"
                     Clicked="OnOpenPlayerClicked" />
+
+            <Grid Grid.Row="1"
+                  Grid.Column="1"
+                  Grid.ColumnSpan="6"
+                  ColumnDefinitions="Auto,*,Auto"
+                  ColumnSpacing="8">
+                <Label x:Name="CurrentTimeLabel"
+                       Text="0:00"
+                       Style="{StaticResource MutedText}"
+                       VerticalOptions="Center" />
+                <Slider x:Name="TimelineSlider"
+                        Grid.Column="1"
+                        Minimum="0"
+                        Maximum="1"
+                        Value="0"
+                        DragStarted="OnTimelineDragStarted"
+                        DragCompleted="OnTimelineDragCompleted" />
+                <Label x:Name="DurationTimeLabel"
+                       Grid.Column="2"
+                       Text="0:00"
+                       Style="{StaticResource MutedText}"
+                       VerticalOptions="Center" />
+            </Grid>
         </Grid>
     </Border>
 </ContentView>

@@ -15,6 +15,7 @@ public sealed class NeegdeTorrentClient : IAsyncDisposable
     readonly string _downloadsRoot;
     readonly ConcurrentDictionary<string, NeegdeTorrentHandle> _handles = new();
     readonly Dictionary<NeegdeTorrentHandle, IHttpStream?> _activeHttp = new();
+    readonly Dictionary<string, IHttpStream?> _preparedHttp = new(StringComparer.OrdinalIgnoreCase);
     readonly Lock _httpLock = new();
 
     ClientEngine? _engine;
@@ -66,6 +67,17 @@ public sealed class NeegdeTorrentClient : IAsyncDisposable
             await EnsureStartedAsync(existing, cancellationToken).ConfigureAwait(false);
             return existing;
         }
+        if (!string.IsNullOrWhiteSpace(knownId))
+        {
+            foreach (var candidate in _handles.Values)
+            {
+                if (HandleMatchesInfoHash(candidate, knownId))
+                {
+                    await EnsureStartedAsync(candidate, cancellationToken).ConfigureAwait(false);
+                    return candidate;
+                }
+            }
+        }
 
         var manager = await engine.AddStreamingAsync(magnet, _downloadsRoot).ConfigureAwait(false);
 
@@ -87,6 +99,23 @@ public sealed class NeegdeTorrentClient : IAsyncDisposable
 
         var torrent = Torrent.Load(torrentFile);
         var knownId = GetCanonicalId(torrent.InfoHashes.V1OrV2?.ToString());
+        if (!string.IsNullOrWhiteSpace(knownId) && _handles.TryGetValue(knownId, out var existingById))
+        {
+            await EnsureStartedAsync(existingById, cancellationToken).ConfigureAwait(false);
+            return existingById;
+        }
+        if (!string.IsNullOrWhiteSpace(knownId))
+        {
+            foreach (var candidate in _handles.Values)
+            {
+                if (HandleMatchesInfoHash(candidate, knownId))
+                {
+                    await EnsureStartedAsync(candidate, cancellationToken).ConfigureAwait(false);
+                    return candidate;
+                }
+            }
+        }
+
         TorrentManager manager;
         try
         {
@@ -94,11 +123,22 @@ public sealed class NeegdeTorrentClient : IAsyncDisposable
         }
         catch (InvalidOperationException ex) when (
             !string.IsNullOrWhiteSpace(knownId) &&
-            ex.Message.Contains("already been registered", StringComparison.OrdinalIgnoreCase) &&
-            _handles.TryGetValue(knownId, out var existing))
+            ex.Message.Contains("already been registered", StringComparison.OrdinalIgnoreCase))
         {
-            await EnsureStartedAsync(existing, cancellationToken).ConfigureAwait(false);
-            return existing;
+            if (_handles.TryGetValue(knownId, out var existing))
+            {
+                await EnsureStartedAsync(existing, cancellationToken).ConfigureAwait(false);
+                return existing;
+            }
+            foreach (var candidate in _handles.Values)
+            {
+                if (HandleMatchesInfoHash(candidate, knownId))
+                {
+                    await EnsureStartedAsync(candidate, cancellationToken).ConfigureAwait(false);
+                    return candidate;
+                }
+            }
+            throw;
         }
 
         await manager.StartAsync().ConfigureAwait(false);
@@ -137,6 +177,14 @@ public sealed class NeegdeTorrentClient : IAsyncDisposable
             ?? throw new InvalidOperationException("StreamProvider is null; use Add*StreamingAsync.");
         var playbackFile = ResolveManagerFile(handle, file)
             ?? throw new InvalidOperationException("Выбранный трек не принадлежит активной раздаче.");
+        var preparedKey = BuildPreparedKey(handle, playbackFile);
+        IHttpStream? prepared = null;
+
+        lock (_httpLock)
+        {
+            if (_preparedHttp.TryGetValue(preparedKey, out prepared))
+                _preparedHttp.Remove(preparedKey);
+        }
 
         lock (_httpLock)
         {
@@ -147,16 +195,37 @@ public sealed class NeegdeTorrentClient : IAsyncDisposable
             }
         }
 
-        // prebuffer:true заставляет MonoTorrent скачать первый и последний кусок файла до открытия HTTP
-        // (seek к концу + read) — для больших lossless это минуты ожидания. Для воспроизведения с начала
-        // достаточно prebuffer:false: плеер начнёт, как только подтянется начало файла.
-        var http = await provider.CreateHttpStreamAsync(playbackFile, prebuffer: false, cancellationToken).ConfigureAwait(false);
+        var http = prepared ?? await provider.CreateHttpStreamAsync(playbackFile, prebuffer: false, cancellationToken).ConfigureAwait(false);
         lock (_httpLock)
             _activeHttp[handle] = http;
 
         if (!Uri.TryCreate(http.FullUri, UriKind.Absolute, out var uri))
             throw new InvalidOperationException("Invalid FullUri from MonoTorrent: " + http.FullUri);
         return uri;
+    }
+
+    public async Task PreparePlaybackUriAsync(NeegdeTorrentHandle handle, ITorrentManagerFile file, CancellationToken cancellationToken = default)
+    {
+        ThrowIfDisposed();
+        var provider = handle.Manager.StreamProvider
+            ?? throw new InvalidOperationException("StreamProvider is null; use Add*StreamingAsync.");
+        var playbackFile = ResolveManagerFile(handle, file)
+            ?? throw new InvalidOperationException("Выбранный трек не принадлежит активной раздаче.");
+        var key = BuildPreparedKey(handle, playbackFile);
+
+        lock (_httpLock)
+        {
+            if (_preparedHttp.ContainsKey(key))
+                return;
+        }
+
+        var prepared = await provider.CreateHttpStreamAsync(playbackFile, prebuffer: true, cancellationToken).ConfigureAwait(false);
+        lock (_httpLock)
+        {
+            if (_preparedHttp.TryGetValue(key, out var prev))
+                prev?.Dispose();
+            _preparedHttp[key] = prepared;
+        }
     }
 
     public void ReleasePlayback(NeegdeTorrentHandle handle)
@@ -167,6 +236,15 @@ public sealed class NeegdeTorrentClient : IAsyncDisposable
             {
                 prev?.Dispose();
                 _activeHttp.Remove(handle);
+            }
+
+            var prefix = handle.Id + "|";
+            var keys = _preparedHttp.Keys.Where(k => k.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)).ToList();
+            foreach (var key in keys)
+            {
+                if (_preparedHttp.TryGetValue(key, out var prepared))
+                    prepared?.Dispose();
+                _preparedHttp.Remove(key);
             }
         }
     }
@@ -339,10 +417,24 @@ public sealed class NeegdeTorrentClient : IAsyncDisposable
                 continue;
             var tokens = ExtractHashTokens(raw);
             if (tokens.Count > 0)
-                return tokens.First();
+            {
+                return tokens
+                    .OrderBy(GetHashPriority)
+                    .ThenBy(static t => t, StringComparer.OrdinalIgnoreCase)
+                    .First();
+            }
         }
 
         return null;
+    }
+
+    static int GetHashPriority(string token)
+    {
+        if (IsHexHash(token) || IsBase32Hash(token))
+            return 0;
+        if (IsHexMultihash(token))
+            return 1;
+        return 2;
     }
 
     static bool IsHexHash(string token)
@@ -385,6 +477,9 @@ public sealed class NeegdeTorrentClient : IAsyncDisposable
 
         return null;
     }
+
+    static string BuildPreparedKey(NeegdeTorrentHandle handle, ITorrentManagerFile file)
+        => $"{handle.Id}|{NormalizePath(file.Path)}";
 
     public async Task EnsureStartedAsync(NeegdeTorrentHandle handle, CancellationToken cancellationToken = default)
     {
@@ -432,6 +527,9 @@ public sealed class NeegdeTorrentClient : IAsyncDisposable
             foreach (var s in _activeHttp.Values)
                 s?.Dispose();
             _activeHttp.Clear();
+            foreach (var s in _preparedHttp.Values)
+                s?.Dispose();
+            _preparedHttp.Clear();
         }
 
         if (_engine is { } engine)

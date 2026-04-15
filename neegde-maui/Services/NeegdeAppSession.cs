@@ -5,6 +5,7 @@ using Microsoft.Maui.ApplicationModel;
 using MonoTorrent;
 using Neegde.Core;
 using Neegde.Core.Rutracker;
+using System.Threading;
 
 namespace neegde_maui.Services;
 
@@ -16,6 +17,7 @@ public sealed partial class NeegdeAppSession : ObservableObject
     readonly List<LikedTrackRow> _likedQueue = new();
     int _likedQueueIndex = -1;
     bool _isLikedQueueMode;
+    int _isAutoNextInFlight;
     public NeegdeTorrentClient Torrents { get; }
 
     RutrackerClient _rutracker;
@@ -27,6 +29,13 @@ public sealed partial class NeegdeAppSession : ObservableObject
     [ObservableProperty] string? _playbackUrl;
     [ObservableProperty] string _statusMessage = "";
     [ObservableProperty] int _maxCacheMegabytes = 1024;
+    [ObservableProperty] string? _currentCoverUrl;
+    [ObservableProperty] long _playbackPositionTicks;
+    [ObservableProperty] long _playbackDurationTicks;
+    [ObservableProperty] bool _isPlaybackPaused;
+
+    public event Func<Task>? PlaybackToggleRequested;
+    public event Func<TimeSpan, Task>? PlaybackSeekRequested;
 
     public ObservableCollection<ITorrentManagerFile> Queue { get; } = new();
 
@@ -50,7 +59,10 @@ public sealed partial class NeegdeAppSession : ObservableObject
         var handle = await Torrents.AddTorrentFileStreamingAsync(bytes, cancellationToken).ConfigureAwait(false);
         RememberTopicId(handle, topicId);
         var files = Torrents.ListAudioFiles(handle);
+        var cover = ResolveCoverPath(handle);
         var previous = await ReplaceActiveTorrentAsync(handle, files, $"Раздача: {files.Count} аудиофайлов", cancellationToken).ConfigureAwait(false);
+        if (!string.IsNullOrWhiteSpace(cover))
+            await UpdateStateAsync(() => CurrentCoverUrl = cover).ConfigureAwait(false);
         await RemovePreviousTorrentAsync(previous, handle, cancellationToken).ConfigureAwait(false);
     }
 
@@ -59,7 +71,15 @@ public sealed partial class NeegdeAppSession : ObservableObject
         await UpdateStateAsync(() => StatusMessage = "Magnet: метаданные…").ConfigureAwait(false);
         var handle = await Torrents.AddMagnetStreamingAsync(magnet, cancellationToken).ConfigureAwait(false);
         var files = Torrents.ListAudioFiles(handle);
+        var cover = ResolveCoverPath(handle);
         var previous = await ReplaceActiveTorrentAsync(handle, files, $"Раздача: {files.Count} аудиофайлов", cancellationToken).ConfigureAwait(false);
+        await UpdateStateAsync(() =>
+        {
+            if (!string.IsNullOrWhiteSpace(cover))
+                CurrentCoverUrl = cover;
+            else
+                CurrentCoverUrl = null;
+        }).ConfigureAwait(false);
         await RemovePreviousTorrentAsync(previous, handle, cancellationToken).ConfigureAwait(false);
     }
 
@@ -160,11 +180,17 @@ public sealed partial class NeegdeAppSession : ObservableObject
             }).ConfigureAwait(false);
 
             var uri = await Torrents.CreatePlaybackUriAsync(activeTorrent, playbackFile, cancellationToken).ConfigureAwait(false);
+            var cover = ResolveCoverPath(activeTorrent);
             await UpdateStateAsync(() =>
             {
                 PlaybackUrl = uri.ToString();
                 StatusMessage = "Воспроизведение";
+                IsPlaybackPaused = false;
+                if (!string.IsNullOrWhiteSpace(cover))
+                    CurrentCoverUrl = cover;
             }).ConfigureAwait(false);
+
+            _ = PrepareNextTrackInBackgroundAsync(activeTorrent, playbackFile, cancellationToken);
         }
         finally
         {
@@ -175,6 +201,9 @@ public sealed partial class NeegdeAppSession : ObservableObject
     [RelayCommand]
     public async Task PlayNextAsync(CancellationToken cancellationToken = default)
     {
+        if (!_isLikedQueueMode)
+            await TryActivateLikedQueueModeForCurrentTrackAsync(cancellationToken).ConfigureAwait(false);
+
         if (_isLikedQueueMode)
         {
             if (await TryPlayLikedByOffsetAsync(+1, cancellationToken).ConfigureAwait(false))
@@ -189,9 +218,27 @@ public sealed partial class NeegdeAppSession : ObservableObject
         await PlayFileAsync(Queue[idx + 1], cancellationToken).ConfigureAwait(false);
     }
 
+    public async Task PlayNextFromPlaybackAsync(CancellationToken cancellationToken = default)
+    {
+        if (Interlocked.Exchange(ref _isAutoNextInFlight, 1) == 1)
+            return;
+
+        try
+        {
+            await PlayNextAsync(cancellationToken).ConfigureAwait(false);
+        }
+        finally
+        {
+            Interlocked.Exchange(ref _isAutoNextInFlight, 0);
+        }
+    }
+
     [RelayCommand]
     public async Task PlayPreviousAsync(CancellationToken cancellationToken = default)
     {
+        if (!_isLikedQueueMode)
+            await TryActivateLikedQueueModeForCurrentTrackAsync(cancellationToken).ConfigureAwait(false);
+
         if (_isLikedQueueMode)
         {
             if (await TryPlayLikedByOffsetAsync(-1, cancellationToken).ConfigureAwait(false))
@@ -249,6 +296,8 @@ public sealed partial class NeegdeAppSession : ObservableObject
         await Torrents.EnsureStartedAsync(likedHandle, cancellationToken).ConfigureAwait(false);
 
         var hasDifferentContext = ActiveTorrent is null || !ReferenceEquals(ActiveTorrent, likedHandle);
+        if (hasDifferentContext)
+            await UpdateStateAsync(() => CurrentCoverUrl = null).ConfigureAwait(false);
 
         // При выборе из лайков всегда актуализируем очередь от раздачи трека.
         // Это гарантирует, что контекст старой раздачи полностью сброшен.
@@ -267,10 +316,40 @@ public sealed partial class NeegdeAppSession : ObservableObject
         await PlayFileAsync(match, cancellationToken, keepLikedQueueMode: true).ConfigureAwait(false);
     }
 
-    public void NotifyPlaybackPosition(long positionBytes)
+    public void NotifyPlaybackPosition(long positionTicks)
     {
-        // Зарезервировано: приоритеты кусков MonoTorrent (аналог vozduxan_notify_position).
-        _ = positionBytes;
+        PlaybackPositionTicks = positionTicks;
+    }
+
+    public void NotifyPlaybackDuration(long durationTicks)
+    {
+        PlaybackDurationTicks = durationTicks;
+    }
+
+    public void NotifyPlaybackPaused(bool paused)
+    {
+        IsPlaybackPaused = paused;
+    }
+
+    public async Task TogglePlaybackAsync()
+    {
+        var handler = PlaybackToggleRequested;
+        if (handler is null)
+            throw new InvalidOperationException("Управление воспроизведением недоступно до открытия плеера.");
+
+        await handler.Invoke().ConfigureAwait(false);
+    }
+
+    public async Task SeekPlaybackAsync(TimeSpan targetPosition)
+    {
+        if (targetPosition < TimeSpan.Zero)
+            targetPosition = TimeSpan.Zero;
+
+        var handler = PlaybackSeekRequested;
+        if (handler is null)
+            throw new InvalidOperationException("Перемотка недоступна до открытия плеера.");
+
+        await handler.Invoke(targetPosition).ConfigureAwait(false);
     }
 
     public async Task ToggleLikeCurrentAsync(LikedTracksStore likes, CancellationToken cancellationToken = default)
@@ -449,6 +528,37 @@ public sealed partial class NeegdeAppSession : ObservableObject
         return (c >= 'A' && c <= 'Z') || (c >= '2' && c <= '7');
     }
 
+    static string? ResolveCoverPath(NeegdeTorrentHandle handle)
+    {
+        foreach (var file in handle.Manager.Files)
+        {
+            var name = Path.GetFileName(file.Path);
+            if (string.IsNullOrWhiteSpace(name))
+                continue;
+
+            if (!IsCoverFileName(name))
+                continue;
+
+            var fullPath = file.FullPath;
+            if (!string.IsNullOrWhiteSpace(fullPath) && File.Exists(fullPath))
+                return fullPath;
+        }
+
+        return null;
+    }
+
+    static bool IsCoverFileName(string name)
+    {
+        var normalized = name.Trim().ToLowerInvariant();
+        return normalized is "cover.jpg"
+            or "cover.jpeg"
+            or "cover.png"
+            or "cover.webp"
+            or "folder.jpg"
+            or "folder.jpeg"
+            or "folder.png";
+    }
+
     async Task<IReadOnlyList<LikedTrackRow>> ResolveLikedQueueAsync(IReadOnlyList<LikedTrackRow>? likedQueue, CancellationToken cancellationToken)
     {
         if (likedQueue is not null)
@@ -470,6 +580,13 @@ public sealed partial class NeegdeAppSession : ObservableObject
             }
         }
 
+        for (var i = 0; i < rows.Count; i++)
+        {
+            var row = rows[i];
+            if (PathsEqual(row.FilePath, filePath))
+                return i;
+        }
+
         return -1;
     }
 
@@ -489,12 +606,14 @@ public sealed partial class NeegdeAppSession : ObservableObject
         _likedQueue.Clear();
         _likedQueue.AddRange(queueSnapshot);
 
-        var currentInfoHash = ActiveTorrent?.Id ?? string.Empty;
-        var currentFilePath = CurrentTrack?.Path ?? string.Empty;
-        var currentIndex = FindLikedIndex(queueSnapshot, currentInfoHash, currentFilePath);
+        var currentIndex = _likedQueueIndex;
         if (currentIndex < 0)
-            currentIndex = _likedQueueIndex;
-
+        {
+            var currentInfoHash = ActiveTorrent?.Id ?? string.Empty;
+            var currentFilePath = CurrentTrack?.Path ?? string.Empty;
+            if (!string.IsNullOrWhiteSpace(currentFilePath))
+                currentIndex = FindLikedIndex(queueSnapshot, currentInfoHash, currentFilePath);
+        }
         if (currentIndex < 0)
             currentIndex = step > 0 ? -1 : 0;
 
@@ -522,10 +641,51 @@ public sealed partial class NeegdeAppSession : ObservableObject
         return false;
     }
 
+    async Task TryActivateLikedQueueModeForCurrentTrackAsync(CancellationToken cancellationToken)
+    {
+        if (_isLikedQueueMode || CurrentTrack is null)
+            return;
+
+        var queueSnapshot = await ResolveLikedQueueAsync(null, cancellationToken).ConfigureAwait(false);
+        if (queueSnapshot.Count == 0)
+            return;
+
+        var currentInfoHash = ActiveTorrent?.Id ?? string.Empty;
+        var currentFilePath = CurrentTrack.Path;
+        var likedIndex = FindLikedIndex(queueSnapshot, currentInfoHash, currentFilePath);
+        if (likedIndex < 0)
+            return;
+
+        _likedQueue.Clear();
+        _likedQueue.AddRange(queueSnapshot);
+        _likedQueueIndex = likedIndex;
+        _isLikedQueueMode = true;
+    }
+
     void ResetLikedQueueMode()
     {
         _likedQueue.Clear();
         _likedQueueIndex = -1;
         _isLikedQueueMode = false;
+    }
+
+    async Task PrepareNextTrackInBackgroundAsync(NeegdeTorrentHandle activeTorrent, ITorrentManagerFile currentFile, CancellationToken cancellationToken)
+    {
+        try
+        {
+            if (_isLikedQueueMode || Queue.Count == 0)
+                return;
+
+            var currentIndex = Queue.IndexOf(currentFile);
+            if (currentIndex < 0 || currentIndex >= Queue.Count - 1)
+                return;
+
+            var next = Queue[currentIndex + 1];
+            await Torrents.PreparePlaybackUriAsync(activeTorrent, next, cancellationToken).ConfigureAwait(false);
+        }
+        catch
+        {
+            // Prefetch best effort only.
+        }
     }
 }

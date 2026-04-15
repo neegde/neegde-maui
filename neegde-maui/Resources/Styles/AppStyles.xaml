@@ -104,15 +104,16 @@
                      Size="{StaticResource size240}" />
 
     <Style x:Key="PageTitle" TargetType="Label">
-        <Setter Property="FontSize" Value="{StaticResource FontSizeHeadline}" />
+        <Setter Property="FontSize" Value="20" />
         <Setter Property="FontFamily" Value="OpenSansSemibold" />
         <Setter Property="TextColor" Value="{DynamicResource ThemeTextPrimary}" />
     </Style>
 
     <Style x:Key="SectionTitle" TargetType="Label">
-        <Setter Property="FontSize" Value="{StaticResource FontSizeTitle}" />
+        <Setter Property="FontSize" Value="14" />
         <Setter Property="FontFamily" Value="OpenSansSemibold" />
-        <Setter Property="TextColor" Value="{DynamicResource ThemeTextPrimary}" />
+        <Setter Property="TextColor" Value="{DynamicResource ThemeTextMuted}" />
+        <Setter Property="TextTransform" Value="Uppercase" />
     </Style>
 
     <Style x:Key="ListItemTitle" TargetType="Label">
@@ -129,11 +130,11 @@
     </Style>
 
     <Style x:Key="CardStyle" TargetType="Border">
-        <Setter Property="StrokeShape" Value="RoundRectangle 16" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 14" />
         <Setter Property="Background" Value="{DynamicResource ThemeSurfaceRaisedBrush}" />
         <Setter Property="StrokeThickness" Value="1" />
         <Setter Property="Stroke" Value="{DynamicResource ThemeBorderDefault}" />
-        <Setter Property="Padding" Value="{StaticResource CardPadding}" />
+        <Setter Property="Padding" Value="14" />
     </Style>
 
     <Style x:Key="CompactCardStyle" TargetType="Border" BasedOn="{StaticResource CardStyle}">
@@ -144,9 +145,10 @@
         <Setter Property="BackgroundColor" Value="{DynamicResource ThemeActionPrimary}" />
         <Setter Property="TextColor" Value="{DynamicResource ThemeTextOnAccent}" />
         <Setter Property="FontFamily" Value="OpenSansSemibold" />
-        <Setter Property="CornerRadius" Value="12" />
-        <Setter Property="Padding" Value="16,10" />
-        <Setter Property="MinimumHeightRequest" Value="{StaticResource ControlHeight}" />
+        <Setter Property="CornerRadius" Value="18" />
+        <Setter Property="Padding" Value="18,8" />
+        <Setter Property="MinimumHeightRequest" Value="36" />
+        <Setter Property="FontSize" Value="14" />
     </Style>
 
     <Style x:Key="SecondaryButton" TargetType="Button" BasedOn="{StaticResource PrimaryButton}">
@@ -157,17 +159,17 @@
     <Style x:Key="GhostButton" TargetType="Button" BasedOn="{StaticResource PrimaryButton}">
         <Setter Property="BackgroundColor" Value="Transparent" />
         <Setter Property="TextColor" Value="{DynamicResource ThemeTextSecondary}" />
-        <Setter Property="BorderColor" Value="{DynamicResource ThemeBorderDefault}" />
+        <Setter Property="BorderColor" Value="{DynamicResource ThemeBorderStrong}" />
         <Setter Property="BorderWidth" Value="1" />
     </Style>
 
     <Style x:Key="SearchEntryStyle" TargetType="Entry">
-        <Setter Property="BackgroundColor" Value="{DynamicResource ThemeSurfaceMuted}" />
+        <Setter Property="BackgroundColor" Value="#4F4139" />
         <Setter Property="TextColor" Value="{DynamicResource ThemeTextPrimary}" />
         <Setter Property="PlaceholderColor" Value="{DynamicResource ThemeTextMuted}" />
         <Setter Property="ClearButtonVisibility" Value="WhileEditing" />
-        <Setter Property="FontSize" Value="{StaticResource FontSizeBodyStrong}" />
-        <Setter Property="MinimumHeightRequest" Value="{StaticResource ControlHeight}" />
+        <Setter Property="FontSize" Value="18" />
+        <Setter Property="MinimumHeightRequest" Value="40" />
     </Style>
 
     <Style x:Key="Caption2" TargetType="Label">

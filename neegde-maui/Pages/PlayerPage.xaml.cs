@@ -32,6 +32,10 @@ public partial class PlayerPage : ContentPage
         _isActive = true;
         Session.PropertyChanged -= OnSessionPropertyChanged;
         Session.PropertyChanged += OnSessionPropertyChanged;
+        Session.PlaybackToggleRequested -= OnPlaybackToggleRequestedAsync;
+        Session.PlaybackToggleRequested += OnPlaybackToggleRequestedAsync;
+        Session.PlaybackSeekRequested -= OnPlaybackSeekRequestedAsync;
+        Session.PlaybackSeekRequested += OnPlaybackSeekRequestedAsync;
         Player.MediaOpened -= OnMediaOpened;
         Player.MediaOpened += OnMediaOpened;
         Player.MediaEnded -= OnMediaEnded;
@@ -43,32 +47,24 @@ public partial class PlayerPage : ContentPage
     protected override void OnDisappearing()
     {
         _isActive = false;
-        Session.PropertyChanged -= OnSessionPropertyChanged;
-        Player.MediaOpened -= OnMediaOpened;
-        Player.MediaEnded -= OnMediaEnded;
         base.OnDisappearing();
     }
 
     void OnSessionPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
-        if (!_isActive)
-            return;
-
-        if (e.PropertyName is nameof(NeegdeAppSession.PlaybackUrl) or nameof(NeegdeAppSession.CurrentTrack))
+        if (e.PropertyName is nameof(NeegdeAppSession.PlaybackUrl)
+            or nameof(NeegdeAppSession.CurrentTrack)
+            or nameof(NeegdeAppSession.CurrentCoverUrl))
             MainThread.BeginInvokeOnMainThread(() =>
             {
-                if (!_isActive)
-                    return;
                 ApplyPlayback();
-                RefreshLabels();
+                if (_isActive)
+                    RefreshLabels();
             });
     }
 
     void ApplyPlayback()
     {
-        if (!_isActive)
-            return;
-
         var url = Session.PlaybackUrl;
         if (string.IsNullOrEmpty(url))
         {
@@ -99,11 +95,13 @@ public partial class PlayerPage : ContentPage
     {
         TrackTitle.Text = Session.CurrentTrack?.Path ?? "—";
         StatusLabel.Text = Session.StatusMessage;
+        PlayerCoverImage.Source = Session.CurrentCoverUrl;
     }
 
     void OnPositionChanged(object? sender, MediaPositionChangedEventArgs e)
     {
         Session.NotifyPlaybackPosition(e.Position.Ticks);
+        Session.NotifyPlaybackPaused(false);
         UpdateTimeline(e.Position);
     }
 
@@ -111,29 +109,29 @@ public partial class PlayerPage : ContentPage
     {
         MainThread.BeginInvokeOnMainThread(() =>
         {
-            if (!_isActive)
-                return;
-
             _duration = GetPlayerDuration();
+            // На некоторых платформах ShouldAutoPlay не всегда стартует поток сразу.
+            // Явно дергаем Play после открытия источника.
+            _playMethod?.Invoke(Player, null);
             _isPlaying = true;
+            Session.NotifyPlaybackDuration(_duration.Ticks);
+            Session.NotifyPlaybackPaused(false);
             UpdatePlayPauseButton();
-            UpdateTimeline(Player.Position);
+            if (_isActive)
+                UpdateTimeline(Player.Position);
         });
     }
 
     async void OnMediaEnded(object? sender, EventArgs e)
     {
-        if (!_isActive)
-            return;
-
         try
         {
-            await Session.PlayNextAsync();
+            await Session.PlayNextFromPlaybackAsync();
         }
         catch (Exception ex)
         {
             if (_isActive)
-                await DisplayAlert("Ошибка", ex.Message, "OK");
+                await DisplayAlertAsync("Ошибка", ex.Message, "OK");
         }
     }
 
@@ -155,24 +153,53 @@ public partial class PlayerPage : ContentPage
 
     async void OnPlayPauseClicked(object? sender, EventArgs e)
     {
+        await TogglePlaybackAsync();
+    }
+
+    async Task OnPlaybackToggleRequestedAsync()
+    {
+        if (MainThread.IsMainThread)
+        {
+            await TogglePlaybackAsync();
+            return;
+        }
+
+        await MainThread.InvokeOnMainThreadAsync(TogglePlaybackAsync);
+    }
+
+    async Task OnPlaybackSeekRequestedAsync(TimeSpan target)
+    {
+        if (MainThread.IsMainThread)
+        {
+            await SeekToAsync(target);
+            return;
+        }
+
+        await MainThread.InvokeOnMainThreadAsync(() => SeekToAsync(target));
+    }
+
+    async Task TogglePlaybackAsync()
+    {
         try
         {
             if (_isPlaying)
             {
                 _pauseMethod?.Invoke(Player, null);
                 _isPlaying = false;
+                Session.NotifyPlaybackPaused(true);
             }
             else
             {
                 _playMethod?.Invoke(Player, null);
                 _isPlaying = true;
+                Session.NotifyPlaybackPaused(false);
             }
             UpdatePlayPauseButton();
         }
         catch (Exception ex)
         {
             if (_isActive)
-                await DisplayAlert("Ошибка", ex.Message, "OK");
+                await DisplayAlertAsync("Ошибка", ex.Message, "OK");
         }
     }
 
@@ -190,7 +217,7 @@ public partial class PlayerPage : ContentPage
         {
             var likes = NeegdeMauiServices.Get<LikedTracksStore>();
             await Session.ToggleLikeCurrentAsync(likes);
-            await DisplayAlert("Библиотека", "Лайк переключён.", "OK");
+            await DisplayAlertAsync("Библиотека", "Лайк переключён.", "OK");
         }, "Ошибка");
     }
 
@@ -212,7 +239,7 @@ public partial class PlayerPage : ContentPage
         catch (Exception ex)
         {
             if (_isActive)
-                await DisplayAlert(errorTitle, ex.Message, "OK");
+                await DisplayAlertAsync(errorTitle, ex.Message, "OK");
         }
         finally
         {
@@ -259,12 +286,13 @@ public partial class PlayerPage : ContentPage
         {
             if (_seekToMethod.Invoke(Player, new object[] { target, CancellationToken.None }) is Task seekTask)
                 await seekTask;
+            Session.NotifyPlaybackPosition(target.Ticks);
             UpdateTimeline(target);
         }
         catch (Exception ex)
         {
             if (_isActive)
-                await DisplayAlert("Ошибка", ex.Message, "OK");
+                await DisplayAlertAsync("Ошибка", ex.Message, "OK");
         }
     }
 
@@ -311,7 +339,7 @@ public partial class PlayerPage : ContentPage
             return;
         }
 
-        PlayPauseButton.Text = _isPlaying ? "Пауза" : "Плей";
+        PlayPauseButton.Text = _isPlaying ? "||" : ">";
     }
 
     static string FormatTime(TimeSpan value)

@@ -8,12 +8,30 @@
           Padding="{StaticResource LayoutPadding}"
           RowSpacing="{StaticResource Space4}">
         <Border Style="{StaticResource CardStyle}">
-            <VerticalStackLayout Spacing="{StaticResource Space1}">
-                <Label Text="Библиотека"
-                       Style="{StaticResource PageTitle}" />
-                <Label Text="Лайкнутые треки сохраняются локально и доступны без повторного поиска."
-                       Style="{StaticResource MutedText}" />
-            </VerticalStackLayout>
+            <Grid ColumnDefinitions="120,*"
+                  ColumnSpacing="14">
+                <Border WidthRequest="120"
+                        HeightRequest="120"
+                        StrokeThickness="0"
+                        StrokeShape="RoundRectangle 12"
+                        Background="{DynamicResource ThemeActionPrimaryBrush}">
+                    <Label Text="❤"
+                           FontSize="40"
+                           HorizontalOptions="Center"
+                           VerticalOptions="Center"
+                           TextColor="{DynamicResource ThemeTextOnAccent}" />
+                </Border>
+                <VerticalStackLayout Grid.Column="1"
+                                     VerticalOptions="Center"
+                                     Spacing="{StaticResource Space1}">
+                    <Label Text="Плейлист"
+                           Style="{StaticResource SectionTitle}" />
+                    <Label Text="Мне нравится"
+                           Style="{StaticResource PageTitle}" />
+                    <Label Text="Лайкнутые треки"
+                           Style="{StaticResource MutedText}" />
+                </VerticalStackLayout>
+            </Grid>
         </Border>
 
         <Border Grid.Row="1"
@@ -25,15 +43,33 @@
                                 SelectionChanged="OnLikeSelected">
                     <CollectionView.ItemTemplate>
                         <DataTemplate>
-                            <VerticalStackLayout Padding="0,10"
-                                                 Spacing="{StaticResource Space1}">
-                                <Label Text="{Binding Title}"
-                                       Style="{StaticResource ListItemTitle}" />
-                                <Label Text="{Binding FilePath}"
-                                       Style="{StaticResource MutedText}"
-                                       LineBreakMode="MiddleTruncation"
-                                       MaxLines="1" />
-                            </VerticalStackLayout>
+                            <Grid Padding="0,8"
+                                  ColumnDefinitions="24,*,Auto,Auto"
+                                  ColumnSpacing="12">
+                                <Label Text="▶"
+                                       TextColor="{DynamicResource ThemeActionPrimary}"
+                                       FontSize="12"
+                                       VerticalOptions="Center" />
+                                <VerticalStackLayout Grid.Column="1"
+                                                     Spacing="{StaticResource Space1}">
+                                    <Label Text="{Binding Title}"
+                                           Style="{StaticResource ListItemTitle}" />
+                                    <Label Text="{Binding FilePath}"
+                                           Style="{StaticResource MutedText}"
+                                           LineBreakMode="MiddleTruncation"
+                                           MaxLines="1" />
+                                </VerticalStackLayout>
+                                <Label Grid.Column="2"
+                                       Text="❤"
+                                       FontSize="12"
+                                       TextColor="{DynamicResource ThemeActionPrimary}"
+                                       VerticalOptions="Center" />
+                                <Label Grid.Column="3"
+                                       Text="↗"
+                                       FontSize="12"
+                                       TextColor="{DynamicResource ThemeTextMuted}"
+                                       VerticalOptions="Center" />
+                            </Grid>
                         </DataTemplate>
                     </CollectionView.ItemTemplate>
                 </CollectionView>

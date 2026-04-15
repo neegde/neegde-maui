@@ -10,9 +10,11 @@
             <VerticalStackLayout Spacing="{StaticResource Space4}">
                 <Border Style="{StaticResource CardStyle}">
                     <VerticalStackLayout Spacing="{StaticResource Space2}">
-                        <Label Text="Настройки"
+                        <Label Text="Кэш"
+                               Style="{StaticResource SectionTitle}" />
+                        <Label Text="Очистка и лимиты хранения"
                                Style="{StaticResource PageTitle}" />
-                        <Label Text="Параметры Rutracker, прокси и локального кэша."
+                        <Label Text="Остановится воспроизведение при очистке стриминга."
                                Style="{StaticResource MutedText}" />
                     </VerticalStackLayout>
                 </Border>
@@ -38,8 +40,8 @@
                             <Button Text="Войти"
                                     Style="{StaticResource PrimaryButton}"
                                     Clicked="OnLoginClicked" />
-                            <Button Text="WebView"
-                                    Style="{StaticResource SecondaryButton}"
+                            <Button Text="По ссылке"
+                                    Style="{StaticResource GhostButton}"
                                     Clicked="OnWebLoginClicked" />
                         </HorizontalStackLayout>
                         <Label x:Name="LoginStatus"

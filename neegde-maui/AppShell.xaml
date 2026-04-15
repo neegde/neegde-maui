@@ -4,8 +4,23 @@
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:pages="clr-namespace:neegde_maui.Pages"
-    Shell.FlyoutBehavior="Flyout"
+    Shell.FlyoutBehavior="Locked"
+    Shell.NavBarIsVisible="False"
     Title="Neegde">
+
+    <Shell.FlyoutHeader>
+        <Grid Padding="16,18,16,14" RowDefinitions="Auto,Auto">
+            <Label Text="Где слушаешь?"
+                   FontSize="30"
+                   FontFamily="OpenSansSemibold"
+                   TextColor="{DynamicResource ThemeTextPrimary}" />
+            <Label Grid.Row="1"
+                   Text="Нигде."
+                   FontSize="34"
+                   FontFamily="OpenSansSemibold"
+                   TextColor="{DynamicResource ThemeActionPrimary}" />
+        </Grid>
+    </Shell.FlyoutHeader>
 
     <ShellContent
         Title="Поиск"
@@ -14,7 +29,7 @@
         Route="search" />
 
     <ShellContent
-        Title="Треки"
+        Title="Главная"
         Icon="{StaticResource IconTracks}"
         ContentTemplate="{DataTemplate pages:TorrentTracksPage}"
         Route="tracks" />
@@ -26,7 +41,7 @@
         Route="player" />
 
     <ShellContent
-        Title="Библиотека"
+        Title="Мне нравится"
         Icon="{StaticResource IconLibrary}"
         ContentTemplate="{DataTemplate pages:LibraryPage}"
         Route="library" />

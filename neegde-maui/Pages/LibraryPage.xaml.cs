@@ -58,11 +58,10 @@ public partial class LibraryPage : ContentPage
         try
         {
             await Session.PlayLikedFromActiveQueueAsync(row.InfoHash, row.FilePath, row.TopicId, _likedRows);
-            await Shell.Current.GoToAsync("//player");
         }
         catch (Exception ex)
         {
-            await DisplayAlert("Лайкнутые", ex.Message, "OK");
+            await DisplayAlertAsync("Лайкнутые", ex.Message, "OK");
         }
         finally
         {

@@ -30,7 +30,9 @@ public partial class TorrentTracksPage : ContentPage
 
     void OnSessionPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
-        if (e.PropertyName is nameof(NeegdeAppSession.TorrentFiles) or nameof(NeegdeAppSession.StatusMessage))
+        if (e.PropertyName is nameof(NeegdeAppSession.TorrentFiles)
+            or nameof(NeegdeAppSession.StatusMessage)
+            or nameof(NeegdeAppSession.CurrentCoverUrl))
             MainThread.BeginInvokeOnMainThread(Refresh);
     }
 
@@ -38,6 +40,15 @@ public partial class TorrentTracksPage : ContentPage
     {
         HeaderLabel.Text = Session.StatusMessage;
         FilesView.ItemsSource = Session.TorrentFiles;
+        CoverImage.Source = Session.CurrentCoverUrl;
+
+        var status = Session.StatusMessage ?? string.Empty;
+        var isLoading = status.Contains("Загрузка", StringComparison.OrdinalIgnoreCase)
+            || status.Contains("Скачивание", StringComparison.OrdinalIgnoreCase)
+            || status.Contains("Добавление", StringComparison.OrdinalIgnoreCase)
+            || status.Contains("Подготовка", StringComparison.OrdinalIgnoreCase);
+        LoadingIndicator.IsVisible = isLoading;
+        LoadingIndicator.IsRunning = isLoading;
     }
 
     async void OnFileSelected(object? sender, SelectionChangedEventArgs e)
@@ -63,7 +74,7 @@ public partial class TorrentTracksPage : ContentPage
         }
         catch (Exception ex)
         {
-            await DisplayAlert("Ошибка", ex.Message, "OK");
+            await DisplayAlertAsync("Ошибка", ex.Message, "OK");
         }
         finally
         {
