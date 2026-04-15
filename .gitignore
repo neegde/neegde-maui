@@ -11,3 +11,4 @@
 /Resources.Designer.cs
 .tmp-*
 *.tmp
+*.csproj.user
