@@ -1,68 +1,103 @@
-# neegde-maui
+# нигде · мобильный плеер с Rutracker
 
-`neegde-maui` — кроссплатформенный музыкальный клиент на .NET MAUI для воспроизведения аудио из торрент-раздач (в первую очередь Rutracker).
+Мобильный музыкальный плеер, который стримит аудио прямо из торрент-роя. Играет без скачивания, не требует подписок и серверов — только BitTorrent и Rutracker.
 
-## Что умеет приложение
+Ищи через Rutracker. Стримит через MonoTorrent.
 
-- искать музыкальные раздачи на Rutracker;
-- загружать раздачу в движок MonoTorrent и строить список аудиофайлов;
-- воспроизводить треки через встроенный HTTP-стрим;
-- переключаться между треками/раздачами;
-- лайкать треки и запускать их из библиотеки;
-- показывать mini-player в приложении и системные media-контролы/уведомление.
+---
 
-## Как это работает
+## Возможности
 
-1. В `Поиск` выполняется запрос к Rutracker.
-2. При выборе результата `.torrent` добавляется в торрент-движок.
-3. Из раздачи выбираются аудиофайлы и строится очередь.
-4. При выборе трека создаётся локальный playback URL, который открывает `MediaElement`.
-5. Плеер обновляет позицию/длительность/состояние паузы в сессии приложения.
-6. По этим данным синхронизируются mini-player и платформенный now-playing сервис.
+**Стриминг без скачивания**  
+Треки воспроизводятся прямо из торрент-роя по мере загрузки кусков. Данные проходят через локальный HTTP-сервер — работает перемотка.
 
-## Основные модули
+**Поиск**  
+Поиск по Rutracker с авторизацией через встроенный браузер. Поддержка зеркал.
 
-- `Neegde.Core`  
-  Базовая логика: торрент-клиент, работа с раздачами, клиент Rutracker.
+**Плеер**  
+Очередь треков, переключение, управление воспроизведением. Системные media-контролы: уведомление, экран блокировки, наушники.
 
-- `neegde-maui/Services/NeegdeAppSession.cs`  
-  Центральное состояние приложения: активная раздача, текущий трек, очередь, переходы между раздачами, лайкнутый режим.
+**Библиотека**  
+Лайкай треки — сохраняются локально без аккаунта.
 
-- `neegde-maui/Services/MediaNowPlayingService.cs`  
-  Унифицированный сервис внешних media-контролов.
+**Android Auto**  
+Управление прямо с экрана машины.
 
-- `neegde-maui/Pages/*`  
-  Экраны приложения: поиск, треки раздачи, плеер, библиотека, настройки.
+---
 
-## Запуск локально
+## Установка
 
-### Требования
+Скачай последний `.apk` со страницы [Releases](../../releases).
 
-- .NET SDK 10
-- Workload MAUI:
-  - `maui-android` (для Android)
-  - `maui-windows` (для Windows)
-  - опционально iOS/MacCatalyst
-- Для Android: установленный Android SDK
+На устройстве: **Настройки → Приложения → Специальный доступ → Установка неизвестных приложений** — разреши установку для браузера или файлового менеджера, затем открой APK.
 
-### Команды
+Нужен аккаунт Rutracker.
 
-```bash
-dotnet restore
-dotnet build neegde-maui/neegde-maui.csproj -f net10.0-windows10.0.19041.0
+---
+
+## Обратная связь
+
+Баги и предложения — в [Issues](../../issues) или [Telegram](https://t.me/youthcode).
+
+---
+
+## Для разработчиков
+
+**Стек**
+
+| Слой | Технология |
+|------|-----------|
+| UI | .NET MAUI 10, XAML |
+| Паттерн | MVVM (CommunityToolkit.Mvvm) |
+| Торренты | MonoTorrent 3 |
+| Парсинг | HtmlAgilityPack |
+| Плеер | CommunityToolkit.Maui.MediaElement |
+| Хранилище | SQLite |
+
+**Структура проекта**
+
+```
+neegde-maui/          — MAUI приложение
+  Pages/              — Search, Player, TorrentTracks, Library, Settings
+  Services/           — NeegdeAppSession, MediaNowPlayingService, LikedTracksStore
+  Controls/           — MiniPlayerView
+  Platforms/          — Android, iOS, MacCatalyst, Windows
+Neegde.Core/          — торрент-клиент, работа с раздачами, клиент Rutracker
 ```
 
-Для Android:
+**Запуск локально**
+
+Требования: .NET SDK 10, MAUI workload, Android SDK.
 
 ```bash
+dotnet workload install maui-android
+
+dotnet restore
 dotnet build neegde-maui/neegde-maui.csproj -f net10.0-android
 ```
 
-## Важно
+**Сборка релиза**
 
-- Если сборка Android падает с `XA5300`, значит не установлен/не найден Android SDK.
-- Лайкнутые треки хранятся локально в SQLite в `AppData`.
+```bash
+dotnet publish neegde-maui/neegde-maui.csproj -f net10.0-android -c Release
+```
 
-## Статус проекта
+APK — в `neegde-maui/bin/Release/net10.0-android/`.
 
-Проект в активной разработке: интерфейсы и поведение могут меняться.
+**Версионирование**
+
+Версия задаётся в `neegde-maui/neegde-maui.csproj`:
+
+```xml
+<ApplicationDisplayVersion>0.1.0</ApplicationDisplayVersion>  <!-- тег релиза -->
+<ApplicationVersion>1</ApplicationVersion>                     <!-- целочисленный build number -->
+```
+
+Перед релизом обнови оба поля. CI соберёт APK и опубликует релиз автоматически.
+
+**Возможные ошибки сборки**
+
+| Ошибка | Решение |
+|--------|---------|
+| `XA5300` | Не найден Android SDK. Установи через Android Studio или задай `ANDROID_SDK_ROOT` |
+| `NETSDK1045` | Нужен .NET 10 |
