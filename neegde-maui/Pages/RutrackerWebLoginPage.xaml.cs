@@ -145,9 +145,43 @@ public partial class RutrackerWebLoginPage : ContentPage
         }
 
         throw new InvalidOperationException("WebView ещё не инициализирован. Откройте страницу логина и попробуйте снова.");
+#elif ANDROID
+        await Task.CompletedTask;
+
+        var loginUri = new Uri(BuildLoginUrl());
+        var targetUri = Uri.TryCreate(_lastKnownUrl, UriKind.Absolute, out var parsed) ? parsed : loginUri;
+
+        // На Android CookieManager возвращает строку "name=value; name2=value2"
+        // для конкретного URL. Проверяем несколько URL, чтобы захватить path-scoped cookie.
+        var candidates = new[]
+        {
+            $"{targetUri.Scheme}://{targetUri.Host}/forum/",
+            $"{targetUri.Scheme}://{targetUri.Host}/forum/login.php",
+            targetUri.ToString(),
+            loginUri.ToString(),
+        }.Distinct(StringComparer.OrdinalIgnoreCase);
+
+        var dedup = new Dictionary<string, Cookie>(StringComparer.OrdinalIgnoreCase);
+        foreach (var url in candidates)
+        {
+            var cookieHeader = Android.Webkit.CookieManager.Instance?.GetCookie(url);
+            if (string.IsNullOrWhiteSpace(cookieHeader))
+                continue;
+
+            if (!Uri.TryCreate(url, UriKind.Absolute, out var uri))
+                continue;
+
+            foreach (var cookie in ParseAndroidCookieHeader(cookieHeader, uri))
+            {
+                var key = $"{cookie.Name}|{cookie.Domain}|{cookie.Path}";
+                dedup[key] = cookie;
+            }
+        }
+
+        return dedup.Values.ToList();
 #else
         await Task.CompletedTask;
-        throw new NotSupportedException("Перенос cookie из WebView в этом билде пока поддерживается только на Windows.");
+        throw new NotSupportedException("Перенос cookie из WebView в этом билде поддерживается только на Windows и Android.");
 #endif
     }
 
@@ -166,4 +200,29 @@ public partial class RutrackerWebLoginPage : ContentPage
             return false;
         }
     }
+
+#if ANDROID
+    static IEnumerable<Cookie> ParseAndroidCookieHeader(string cookieHeader, Uri sourceUri)
+    {
+        var host = sourceUri.Host;
+        var candidatePaths = new[] { "/forum/", "/" };
+
+        foreach (var rawPart in cookieHeader.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+        {
+            var equalsIdx = rawPart.IndexOf('=');
+            if (equalsIdx <= 0 || equalsIdx == rawPart.Length - 1)
+                continue;
+
+            var name = rawPart[..equalsIdx].Trim();
+            var value = rawPart[(equalsIdx + 1)..].Trim();
+            if (string.IsNullOrWhiteSpace(name))
+                continue;
+
+            foreach (var path in candidatePaths)
+            {
+                yield return new Cookie(name, value, path, host);
+            }
+        }
+    }
+#endif
 }

@@ -10,3 +10,4 @@
 /Resources.resx
 /Resources.Designer.cs
 .tmp-*
+*.tmp

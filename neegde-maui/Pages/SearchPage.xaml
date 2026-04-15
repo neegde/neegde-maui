@@ -1,26 +1,68 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:neegde_maui.Controls"
              x:Class="neegde_maui.Pages.SearchPage"
              Title="Поиск">
-    <Grid RowDefinitions="Auto,Auto,*" Padding="16" RowSpacing="12">
-        <Entry x:Name="QueryEntry" Placeholder="Поиск музыки на Rutracker" ReturnType="Search" />
-        <Button Grid.Row="1" Text="Искать" Clicked="OnSearchClicked" />
-        <CollectionView x:Name="ResultsView" Grid.Row="2" SelectionMode="Single" SelectionChanged="OnResultSelected">
-            <CollectionView.ItemTemplate>
-                <DataTemplate>
-                    <Grid Padding="0,8" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
-                        <VerticalStackLayout Spacing="2">
-                            <Label Text="{Binding Title}" LineBreakMode="TailTruncation" MaxLines="2" />
-                            <Label Text="{Binding Category}" FontSize="11" TextColor="{StaticResource Gray500}" LineBreakMode="TailTruncation" MaxLines="1" />
-                        </VerticalStackLayout>
-                        <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="0">
-                            <Label Text="{Binding Seeders, StringFormat='S {0}'}" FontSize="12" HorizontalTextAlignment="End" TextColor="{StaticResource Gray500}" />
-                            <Label Text="{Binding TopicId}" FontSize="10" HorizontalTextAlignment="End" TextColor="{StaticResource Gray400}" />
-                        </VerticalStackLayout>
-                    </Grid>
-                </DataTemplate>
-            </CollectionView.ItemTemplate>
-        </CollectionView>
+    <Grid RowDefinitions="Auto,Auto,*,Auto"
+          Padding="{StaticResource LayoutPadding}"
+          RowSpacing="{StaticResource Space4}">
+        <VerticalStackLayout Spacing="{StaticResource Space1}">
+            <Label Text="Поиск по Rutracker"
+                   Style="{StaticResource PageTitle}" />
+            <Label Text="Стриминг без скачивания: выберите раздачу и откройте треки."
+                   Style="{StaticResource MutedText}" />
+        </VerticalStackLayout>
+
+        <Border Grid.Row="1"
+                Style="{StaticResource CardStyle}">
+            <Grid ColumnDefinitions="*,Auto"
+                  ColumnSpacing="{StaticResource Space3}">
+                <Entry x:Name="QueryEntry"
+                       Placeholder="Название, исполнитель, альбом"
+                       ReturnType="Search"
+                       Style="{StaticResource SearchEntryStyle}" />
+                <Button Grid.Column="1"
+                        Text="Искать"
+                        Style="{StaticResource PrimaryButton}"
+                        Clicked="OnSearchClicked" />
+            </Grid>
+        </Border>
+
+        <Border Grid.Row="2"
+                Style="{StaticResource CardStyle}">
+            <CollectionView x:Name="ResultsView"
+                            SelectionMode="Single"
+                            SelectionChanged="OnResultSelected">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate>
+                        <Grid Padding="0,10"
+                              ColumnDefinitions="*,Auto"
+                              RowDefinitions="Auto,Auto"
+                              ColumnSpacing="{StaticResource Space3}">
+                            <VerticalStackLayout Spacing="{StaticResource Space1}">
+                                <Label Text="{Binding Title}"
+                                       Style="{StaticResource ListItemTitle}" />
+                                <Label Text="{Binding Category}"
+                                       Style="{StaticResource MutedText}"
+                                       MaxLines="1" />
+                            </VerticalStackLayout>
+                            <VerticalStackLayout Grid.Column="1"
+                                                 VerticalOptions="Center"
+                                                 Spacing="{StaticResource Space1}">
+                                <Label Text="{Binding Seeders, StringFormat='S {0}'}"
+                                       Style="{StaticResource MutedText}"
+                                       HorizontalTextAlignment="End" />
+                                <Label Text="{Binding TopicId, StringFormat='#{0}'}"
+                                       Style="{StaticResource MutedText}"
+                                       HorizontalTextAlignment="End" />
+                            </VerticalStackLayout>
+                        </Grid>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </Border>
+
+        <controls:MiniPlayerView Grid.Row="3" />
     </Grid>
 </ContentPage>

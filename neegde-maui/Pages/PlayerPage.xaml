@@ -2,40 +2,107 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             xmlns:controls="clr-namespace:neegde_maui.Controls"
              x:Class="neegde_maui.Pages.PlayerPage"
              Title="Плеер">
-    <Grid RowDefinitions="Auto,*,Auto,Auto,Auto,Auto" Padding="16" RowSpacing="12">
-        <Label x:Name="TrackTitle" FontSize="18" FontAttributes="Bold" LineBreakMode="TailTruncation" />
-        <toolkit:MediaElement x:Name="Player"
-                              Grid.Row="1"
-                              ShouldAutoPlay="True"
-                              ShouldShowPlaybackControls="False"
-                              PositionChanged="OnPositionChanged" />
+    <Grid RowDefinitions="*,Auto">
+        <ScrollView Grid.Row="0"
+                    Padding="{StaticResource LayoutPadding}">
+            <VerticalStackLayout Spacing="{StaticResource Space4}">
+                <Border Style="{StaticResource CardStyle}">
+                    <VerticalStackLayout Spacing="{StaticResource Space1}">
+                        <Label Text="Сейчас играет"
+                               Style="{StaticResource MutedText}" />
+                        <Label x:Name="TrackTitle"
+                               Style="{StaticResource PageTitle}"
+                               LineBreakMode="TailTruncation"
+                               MaxLines="2" />
+                    </VerticalStackLayout>
+                </Border>
 
-        <Grid Grid.Row="2" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
-            <Label x:Name="CurrentTimeLabel" Text="00:00" VerticalOptions="Center" />
-            <Slider x:Name="SeekSlider"
-                    Grid.Column="1"
-                    Minimum="0"
-                    Maximum="1"
-                    Value="0"
-                    DragStarted="OnSeekDragStarted"
-                    DragCompleted="OnSeekDragCompleted" />
-            <Label x:Name="DurationLabel" Grid.Column="2" Text="00:00" VerticalOptions="Center" />
-        </Grid>
+                <Border Style="{StaticResource CardStyle}">
+                    <VerticalStackLayout Spacing="{StaticResource Space3}">
+                        <toolkit:MediaElement x:Name="Player"
+                                              ShouldAutoPlay="True"
+                                              ShouldShowPlaybackControls="False"
+                                              HeightRequest="2"
+                                              PositionChanged="OnPositionChanged" />
 
-        <HorizontalStackLayout Grid.Row="3" Spacing="8">
-            <Button x:Name="PrevButton" Text="Пред." Clicked="OnPrevClicked" />
-            <Button x:Name="Back10Button" Text="-10с" Clicked="OnSeekBackClicked" />
-            <Button x:Name="PlayPauseButton" Text="Пауза" Clicked="OnPlayPauseClicked" />
-            <Button x:Name="Forward10Button" Text="+10с" Clicked="OnSeekForwardClicked" />
-            <Button x:Name="NextButton" Text="След." Clicked="OnNextClicked" />
-        </HorizontalStackLayout>
+                        <Grid ColumnDefinitions="Auto,*,Auto"
+                              ColumnSpacing="{StaticResource Space2}">
+                            <Label x:Name="CurrentTimeLabel"
+                                   Text="00:00"
+                                   Style="{StaticResource MutedText}"
+                                   VerticalOptions="Center" />
+                            <Slider x:Name="SeekSlider"
+                                    Grid.Column="1"
+                                    Minimum="0"
+                                    Maximum="1"
+                                    Value="0"
+                                    DragStarted="OnSeekDragStarted"
+                                    DragCompleted="OnSeekDragCompleted" />
+                            <Label x:Name="DurationLabel"
+                                   Grid.Column="2"
+                                   Text="00:00"
+                                   Style="{StaticResource MutedText}"
+                                   VerticalOptions="Center" />
+                        </Grid>
+                    </VerticalStackLayout>
+                </Border>
 
-        <HorizontalStackLayout Grid.Row="4" Spacing="8">
-            <Button x:Name="LikeButton" Text="Лайк" Clicked="OnLikeClicked" />
-            <Button x:Name="ShareButton" Text="Экспорт (Share)" Clicked="OnShareClicked" />
-        </HorizontalStackLayout>
-        <Label x:Name="StatusLabel" Grid.Row="5" FontSize="12" TextColor="{StaticResource Gray500}" />
+                <Border Style="{StaticResource CardStyle}">
+                    <VerticalStackLayout Spacing="{StaticResource Space2}">
+                        <Grid ColumnDefinitions="*,*,*,*,*"
+                              ColumnSpacing="{StaticResource Space2}">
+                            <Button x:Name="PrevButton"
+                                    Text="Пред."
+                                    Grid.Column="0"
+                                    Style="{StaticResource SecondaryButton}"
+                                    Clicked="OnPrevClicked" />
+                            <Button x:Name="Back10Button"
+                                    Text="-10с"
+                                    Grid.Column="1"
+                                    Style="{StaticResource SecondaryButton}"
+                                    Clicked="OnSeekBackClicked" />
+                            <Button x:Name="PlayPauseButton"
+                                    Text="Пауза"
+                                    Grid.Column="2"
+                                    Style="{StaticResource PrimaryButton}"
+                                    Clicked="OnPlayPauseClicked" />
+                            <Button x:Name="Forward10Button"
+                                    Text="+10с"
+                                    Grid.Column="3"
+                                    Style="{StaticResource SecondaryButton}"
+                                    Clicked="OnSeekForwardClicked" />
+                            <Button x:Name="NextButton"
+                                    Text="След."
+                                    Grid.Column="4"
+                                    Style="{StaticResource SecondaryButton}"
+                                    Clicked="OnNextClicked" />
+                        </Grid>
+
+                        <Grid ColumnDefinitions="*,*"
+                              ColumnSpacing="{StaticResource Space2}">
+                            <Button x:Name="LikeButton"
+                                    Text="Лайк"
+                                    Style="{StaticResource GhostButton}"
+                                    Clicked="OnLikeClicked" />
+                            <Button x:Name="ShareButton"
+                                    Grid.Column="1"
+                                    Text="Экспорт"
+                                    Style="{StaticResource GhostButton}"
+                                    Clicked="OnShareClicked" />
+                        </Grid>
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border Style="{StaticResource CompactCardStyle}">
+                    <Label x:Name="StatusLabel"
+                           Style="{StaticResource MutedText}" />
+                </Border>
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <controls:MiniPlayerView Grid.Row="1" />
     </Grid>
 </ContentPage>

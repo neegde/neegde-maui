@@ -1,6 +1,6 @@
 ﻿<?xml version="1.0" encoding="UTF-8" ?>
 <?xaml-comp compile="true" ?>
-<ResourceDictionary 
+<ResourceDictionary
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:f="clr-namespace:Fonts"
     xmlns:pullToRefresh="clr-namespace:Syncfusion.Maui.Toolkit.PullToRefresh;assembly=Syncfusion.Maui.Toolkit"
@@ -25,264 +25,215 @@
     <x:Double x:Key="size520">52</x:Double>
     <x:Double x:Key="size560">56</x:Double>
 
-    <!-- https://fluent2.microsoft.design/typography/ -->
-    <OnIdiom x:Key="IconSize"
-             x:TypeArguments="x:Double"
-             Default="20">
-        <OnIdiom.Desktop>32</OnIdiom.Desktop>
-    </OnIdiom>
-    
-    <OnIdiom x:Key="IconSizeSmall"
-             x:TypeArguments="x:Double"
-             Default="12">
-        <OnIdiom.Desktop>18</OnIdiom.Desktop>
-    </OnIdiom>
-
-    <OnIdiom x:Key="LayoutPadding"
-             x:TypeArguments="Thickness"
-             Default="15">
-        <OnIdiom.Desktop>30</OnIdiom.Desktop>
-    </OnIdiom>
-
-    <OnIdiom x:Key="LayoutSpacing"
-             x:TypeArguments="x:Double"
-             Default="5">
-        <OnIdiom.Desktop>15</OnIdiom.Desktop>
-    </OnIdiom>
-
-    <FontImageSource x:Key="IconDashboard"
-                     Glyph="{x:Static f:FluentUI.diagram_24_regular}"
+    <FontImageSource x:Key="IconSearch"
+                     Glyph="{x:Static f:FluentUI.search_24_regular}"
                      FontFamily="{x:Static f:FluentUI.FontFamily}"
-                     Color="{AppThemeBinding Light={StaticResource DarkOnLightBackground}, Dark={StaticResource LightOnDarkBackground}}"
+                     Color="{DynamicResource ThemeTextPrimary}"
                      Size="{StaticResource IconSize}" />
-
-    <FontImageSource x:Key="IconProjects"
+    <FontImageSource x:Key="IconTracks"
                      Glyph="{x:Static f:FluentUI.list_24_regular}"
                      FontFamily="{x:Static f:FluentUI.FontFamily}"
-                     Color="{AppThemeBinding Light={StaticResource DarkOnLightBackground}, Dark={StaticResource LightOnDarkBackground}}"
+                     Color="{DynamicResource ThemeTextPrimary}"
                      Size="{StaticResource IconSize}" />
+    <FontImageSource x:Key="IconPlayer"
+                     Glyph="{x:Static f:FluentUI.music_note_2_24_regular}"
+                     FontFamily="{x:Static f:FluentUI.FontFamily}"
+                     Color="{DynamicResource ThemeTextPrimary}"
+                     Size="{StaticResource IconSize}" />
+    <FontImageSource x:Key="IconLibrary"
+                     Glyph="{x:Static f:FluentUI.library_24_regular}"
+                     FontFamily="{x:Static f:FluentUI.FontFamily}"
+                     Color="{DynamicResource ThemeTextPrimary}"
+                     Size="{StaticResource IconSize}" />
+    <FontImageSource x:Key="IconSettings"
+                     Glyph="{x:Static f:FluentUI.settings_24_regular}"
+                     FontFamily="{x:Static f:FluentUI.FontFamily}"
+                     Color="{DynamicResource ThemeTextPrimary}"
+                     Size="{StaticResource IconSize}" />
+    <FontImageSource x:Key="IconThemeSystem"
+                     Glyph="{x:Static f:FluentUI.desktop_24_regular}"
+                     FontFamily="{x:Static f:FluentUI.FontFamily}"
+                     Color="{DynamicResource ThemeTextPrimary}"
+                     Size="{StaticResource size240}" />
+    <FontImageSource x:Key="IconLight"
+                     Glyph="{x:Static f:FluentUI.weather_sunny_28_regular}"
+                     FontFamily="{x:Static f:FluentUI.FontFamily}"
+                     Color="{DynamicResource ThemeTextPrimary}"
+                     Size="{StaticResource size240}" />
+    <FontImageSource x:Key="IconDark"
+                     Glyph="{x:Static f:FluentUI.weather_moon_28_regular}"
+                     FontFamily="{x:Static f:FluentUI.FontFamily}"
+                     Color="{DynamicResource ThemeTextPrimary}"
+                     Size="{StaticResource size240}" />
 
+    <!-- Legacy keys kept for AppShell and existing resources -->
+    <FontImageSource x:Key="IconDashboard"
+                     Glyph="{x:Static f:FluentUI.list_24_regular}"
+                     FontFamily="{x:Static f:FluentUI.FontFamily}"
+                     Color="{DynamicResource ThemeTextPrimary}"
+                     Size="{StaticResource IconSize}" />
+    <FontImageSource x:Key="IconProjects"
+                     Glyph="{x:Static f:FluentUI.search_24_regular}"
+                     FontFamily="{x:Static f:FluentUI.FontFamily}"
+                     Color="{DynamicResource ThemeTextPrimary}"
+                     Size="{StaticResource IconSize}" />
     <FontImageSource x:Key="IconMeta"
-                     Glyph="{x:Static f:FluentUI.info_24_regular}"
+                     Glyph="{x:Static f:FluentUI.library_24_regular}"
                      FontFamily="{x:Static f:FluentUI.FontFamily}"
-                     Color="{AppThemeBinding Light={StaticResource DarkOnLightBackground}, Dark={StaticResource LightOnDarkBackground}}"
+                     Color="{DynamicResource ThemeTextPrimary}"
                      Size="{StaticResource IconSize}" />
-
     <FontImageSource x:Key="IconRibbon"
-                     Glyph="{x:Static f:FluentUI.ribbon_20_regular}"
+                     Glyph="{x:Static f:FluentUI.music_note_2_24_regular}"
                      FontFamily="{x:Static f:FluentUI.FontFamily}"
-                     Color="{AppThemeBinding Light={StaticResource DarkOnLightBackground}, Dark={StaticResource LightOnDarkBackground}}"
+                     Color="{DynamicResource ThemeTextPrimary}"
                      Size="{StaticResource IconSize}" />
-
     <FontImageSource x:Key="IconAdd"
-                Glyph="{x:Static f:FluentUI.add_32_regular}"
-                FontFamily="{x:Static f:FluentUI.FontFamily}"
-                Color="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource LightOnDarkBackground}}"
-                Size="{StaticResource IconSize}" />
-
+                     Glyph="{x:Static f:FluentUI.music_note_2_24_regular}"
+                     FontFamily="{x:Static f:FluentUI.FontFamily}"
+                     Color="{DynamicResource ThemeTextPrimary}"
+                     Size="{StaticResource IconSize}" />
     <FontImageSource x:Key="IconDelete"
-                Glyph="{x:Static f:FluentUI.delete_32_regular}"
-                FontFamily="{x:Static f:FluentUI.FontFamily}"
-                Color="{AppThemeBinding Light={StaticResource DarkOnLightBackground}, Dark={StaticResource LightOnDarkBackground}}"
-                Size="{StaticResource IconSize}" />
+                     Glyph="{x:Static f:FluentUI.settings_24_regular}"
+                     FontFamily="{x:Static f:FluentUI.FontFamily}"
+                     Color="{DynamicResource ThemeTextPrimary}"
+                     Size="{StaticResource IconSize}" />
+    <FontImageSource x:Key="IconClean"
+                     Glyph="{x:Static f:FluentUI.desktop_24_regular}"
+                     FontFamily="{x:Static f:FluentUI.FontFamily}"
+                     Color="{DynamicResource ThemeTextPrimary}"
+                     Size="{StaticResource size240}" />
 
-        <FontImageSource x:Key="IconClean"
-                Glyph="{x:Static f:FluentUI.broom_32_regular}"
-                FontFamily="{x:Static f:FluentUI.FontFamily}"
-                Color="{AppThemeBinding Light={StaticResource DarkOnLightBackground}, Dark={StaticResource LightOnDarkBackground}}"
-                Size="{StaticResource size240}" />
-
-        <FontImageSource x:Key="IconLight"
-                Glyph="{x:Static f:FluentUI.weather_sunny_28_regular}"
-                FontFamily="{x:Static f:FluentUI.FontFamily}"
-                Color="{AppThemeBinding Light={StaticResource DarkOnLightBackground}, Dark={StaticResource LightOnDarkBackground}}"
-                Size="{StaticResource size240}" />
-        <FontImageSource x:Key="IconDark"
-                Glyph="{x:Static f:FluentUI.weather_moon_28_regular}"
-                FontFamily="{x:Static f:FluentUI.FontFamily}"
-                Color="{AppThemeBinding Light={StaticResource DarkOnLightBackground}, Dark={StaticResource LightOnDarkBackground}}"
-                Size="{StaticResource size240}" />
-
-    <Style TargetType="Label">
-        <Setter Property="TextColor"
-                Value="{AppThemeBinding Light={StaticResource DarkOnLightBackground}, Dark={StaticResource LightOnDarkBackground}}" />
-        <Setter Property="BackgroundColor"
-                Value="Transparent" />
-        <Setter Property="FontSize"
-                Value="17" />
-        <Setter Property="LineHeight"
-                Value="1.29" />
-        <!-- 22 -->
-        <Setter Property="VisualStateManager.VisualStateGroups">
-            <VisualStateGroupList>
-                <VisualStateGroup x:Name="CommonStates">
-                    <VisualState x:Name="Normal" />
-                    <VisualState x:Name="Disabled">
-                        <VisualState.Setters>
-                            <Setter Property="TextColor"
-                                    Value="{AppThemeBinding Light={StaticResource Gray300}, Dark={StaticResource Gray600}}" />
-                        </VisualState.Setters>
-                    </VisualState>
-                </VisualStateGroup>
-            </VisualStateGroupList>
-        </Setter>
-    </Style>
-    <Style x:Key="Caption2"
-           TargetType="Label">
-        <Setter Property="FontSize"
-                Value="12" />
-        <Setter Property="LineHeight"
-                Value="1.33" />
-        <!-- 16 -->
-    </Style>
-    <Style x:Key="Caption1"
-           TargetType="Label">
-        <Setter Property="FontSize"
-                Value="13" />
-        <Setter Property="LineHeight"
-                Value="1.38" />
-        <!-- 18 -->
-    </Style>
-    <Style x:Key="Caption1Strong"
-           TargetType="Label">
-        <Setter Property="FontSize"
-                Value="13" />
-        <Setter Property="LineHeight"
-                Value="1.38" />
-        <!-- 18 -->
-        <Setter Property="FontFamily"
-                Value="{OnPlatform WinUI=SegoeSemibold, iOS=.SFUI-SemiBold, MacCatalyst=.SFUI-SemiBold, Default=''}" />
-        <Setter Property="FontAttributes"
-                Value="{OnPlatform Default=None, Android=Bold}" />
-    </Style>
-    <Style x:Key="Body2"
-           TargetType="Label">
-        <Setter Property="FontSize"
-                Value="15" />
-        <Setter Property="LineHeight"
-                Value="1.33" />
-        <!-- 20 -->
-    </Style>
-    <Style x:Key="Body2Strong"
-           TargetType="Label">
-        <Setter Property="FontSize"
-                Value="15" />
-        <Setter Property="LineHeight"
-                Value="1.33" />
-        <!-- 20 -->
-        <Setter Property="FontFamily"
-                Value="{OnPlatform WinUI=SegoeSemibold, iOS=.SFUI-SemiBold, MacCatalyst=.SFUI-SemiBold, Default=''}" />
-        <Setter Property="FontAttributes"
-                Value="{OnPlatform Default=None, Android=Bold}" />
-    </Style>
-    <Style x:Key="Body1"
-           TargetType="Label">
-        <Setter Property="FontSize"
-                Value="17" />
-        <Setter Property="LineHeight"
-                Value="1.29" />
-        <!-- 22 -->
-    </Style>
-    <Style x:Key="Body1Strong"
-           TargetType="Label">
-        <Setter Property="FontSize"
-                Value="17" />
-        <Setter Property="LineHeight"
-                Value="1.29" />
-        <!-- 22 -->
-        <Setter Property="FontFamily"
-                Value="{OnPlatform WinUI=SegoeSemibold, iOS=.SFUI-SemiBold, MacCatalyst=.SFUI-SemiBold, Default=''}" />
-        <Setter Property="FontAttributes"
-                Value="{OnPlatform Default=None, Android=Bold}" />
-    </Style>
-    <Style x:Key="Title3"
-           TargetType="Label">
-        <Setter Property="FontSize"
-                Value="20" />
-        <Setter Property="LineHeight"
-                Value="1.25" />
-        <!-- 25 -->
-        <Setter Property="FontFamily"
-                Value="{OnPlatform WinUI=SegoeSemibold, iOS=.SFUI-SemiBold, MacCatalyst=.SFUI-SemiBold, Default=''}" />
-        <Setter Property="FontAttributes"
-                Value="{OnPlatform Default=None, Android=Bold}" />
-    </Style>
-    <Style x:Key="Title2"
-           TargetType="Label">
-        <Setter Property="FontSize"
-                Value="22" />
-        <Setter Property="LineHeight"
-                Value="1.27" />
-        <!-- 28 -->
-        <Setter Property="FontFamily"
-                Value="{OnPlatform WinUI=SegoeSemibold, iOS=.SFUI-SemiBold, MacCatalyst=.SFUI-SemiBold, Default=''}" />
-        <Setter Property="FontAttributes"
-                Value="{OnPlatform Android=Bold, Default=None}" />
-    </Style>
-    <Style x:Key="Title1"
-           TargetType="Label">
-        <Setter Property="FontSize"
-                Value="28" />
-        <Setter Property="LineHeight"
-                Value="1.21" />
-        <!-- 34 -->
-        <Setter Property="FontAttributes"
-                Value="{OnPlatform WinUI=None, Default=Bold}" />
-    </Style>
-    <Style x:Key="LargeTitle"
-           TargetType="Label">
-        <Setter Property="FontSize"
-                Value="34" />
-        <Setter Property="LineHeight"
-                Value="1.21" />
-        <!-- 41 -->
-        <Setter Property="FontAttributes"
-                Value="{OnPlatform WinUI=None, Default=Bold}" />
-    </Style>
-    <Style x:Key="Display"
-           TargetType="Label">
-        <Setter Property="FontSize"
-                Value="60" />
-        <Setter Property="LineHeight"
-                Value="1.17" />
-        <!-- 70 -->
-        <Setter Property="FontAttributes"
-                Value="{OnPlatform WinUI=None, Default=Bold}" />
+    <Style x:Key="PageTitle" TargetType="Label">
+        <Setter Property="FontSize" Value="{StaticResource FontSizeHeadline}" />
+        <Setter Property="FontFamily" Value="OpenSansSemibold" />
+        <Setter Property="TextColor" Value="{DynamicResource ThemeTextPrimary}" />
     </Style>
 
-    <Style TargetType="Border">
-        <Setter Property="StrokeShape" Value="RoundRectangle 20"/>
-        <Setter Property="StrokeThickness" Value="0"/>
-        <Setter Property="Padding" Value="{OnIdiom 15, Desktop=20}"/>
+    <Style x:Key="SectionTitle" TargetType="Label">
+        <Setter Property="FontSize" Value="{StaticResource FontSizeTitle}" />
+        <Setter Property="FontFamily" Value="OpenSansSemibold" />
+        <Setter Property="TextColor" Value="{DynamicResource ThemeTextPrimary}" />
     </Style>
 
-    <Style TargetType="Border" x:Key="CardStyle">
-        <Setter Property="StrokeShape" Value="RoundRectangle 20"/>
-        <Setter Property="Background" Value="{AppThemeBinding Light={StaticResource LightSecondaryBackground},Dark={StaticResource DarkSecondaryBackground}}"/>
-        <Setter Property="StrokeThickness" Value="0"/>
-        <Setter Property="Padding" Value="{OnIdiom 15, Desktop=20}"/>
+    <Style x:Key="ListItemTitle" TargetType="Label">
+        <Setter Property="FontSize" Value="{StaticResource FontSizeBodyStrong}" />
+        <Setter Property="LineBreakMode" Value="TailTruncation" />
+        <Setter Property="MaxLines" Value="2" />
+        <Setter Property="TextColor" Value="{DynamicResource ThemeTextPrimary}" />
     </Style>
 
-    <sf:LabelStyle x:Key="lightThemeLabelStyle" TextColor="{StaticResource DarkOnLightBackground}" FontSize="{OnIdiom 18, Desktop=24}"/> 
-    <sf:LabelStyle x:Key="darkThemeLabelStyle" TextColor="{StaticResource LightOnDarkBackground}" FontSize="{OnIdiom 18, Desktop=24}"/>
-    <Style TargetType="sf:SfTextInputLayout"> 
-        <Setter Property="ContainerType" Value="Outlined"/> 
-        <Setter Property="ContainerBackground" Value="Transparent"/> 
-        <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource DarkOnLightBackground}, Dark={StaticResource LightOnDarkBackground}}"/> 
-        <Setter Property="HintLabelStyle" Value="{AppThemeBinding Light={StaticResource lightThemeLabelStyle}, Dark={StaticResource darkThemeLabelStyle}}"/> 
+    <Style x:Key="MutedText" TargetType="Label">
+        <Setter Property="FontSize" Value="{StaticResource FontSizeCaption}" />
+        <Setter Property="TextColor" Value="{DynamicResource ThemeTextMuted}" />
+        <Setter Property="LineBreakMode" Value="TailTruncation" />
     </Style>
-    
+
+    <Style x:Key="CardStyle" TargetType="Border">
+        <Setter Property="StrokeShape" Value="RoundRectangle 16" />
+        <Setter Property="Background" Value="{DynamicResource ThemeSurfaceRaisedBrush}" />
+        <Setter Property="StrokeThickness" Value="1" />
+        <Setter Property="Stroke" Value="{DynamicResource ThemeBorderDefault}" />
+        <Setter Property="Padding" Value="{StaticResource CardPadding}" />
+    </Style>
+
+    <Style x:Key="CompactCardStyle" TargetType="Border" BasedOn="{StaticResource CardStyle}">
+        <Setter Property="Padding" Value="{StaticResource CompactCardPadding}" />
+    </Style>
+
+    <Style x:Key="PrimaryButton" TargetType="Button">
+        <Setter Property="BackgroundColor" Value="{DynamicResource ThemeActionPrimary}" />
+        <Setter Property="TextColor" Value="{DynamicResource ThemeTextOnAccent}" />
+        <Setter Property="FontFamily" Value="OpenSansSemibold" />
+        <Setter Property="CornerRadius" Value="12" />
+        <Setter Property="Padding" Value="16,10" />
+        <Setter Property="MinimumHeightRequest" Value="{StaticResource ControlHeight}" />
+    </Style>
+
+    <Style x:Key="SecondaryButton" TargetType="Button" BasedOn="{StaticResource PrimaryButton}">
+        <Setter Property="BackgroundColor" Value="{DynamicResource ThemeSurfaceMuted}" />
+        <Setter Property="TextColor" Value="{DynamicResource ThemeTextPrimary}" />
+    </Style>
+
+    <Style x:Key="GhostButton" TargetType="Button" BasedOn="{StaticResource PrimaryButton}">
+        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="TextColor" Value="{DynamicResource ThemeTextSecondary}" />
+        <Setter Property="BorderColor" Value="{DynamicResource ThemeBorderDefault}" />
+        <Setter Property="BorderWidth" Value="1" />
+    </Style>
+
+    <Style x:Key="SearchEntryStyle" TargetType="Entry">
+        <Setter Property="BackgroundColor" Value="{DynamicResource ThemeSurfaceMuted}" />
+        <Setter Property="TextColor" Value="{DynamicResource ThemeTextPrimary}" />
+        <Setter Property="PlaceholderColor" Value="{DynamicResource ThemeTextMuted}" />
+        <Setter Property="ClearButtonVisibility" Value="WhileEditing" />
+        <Setter Property="FontSize" Value="{StaticResource FontSizeBodyStrong}" />
+        <Setter Property="MinimumHeightRequest" Value="{StaticResource ControlHeight}" />
+    </Style>
+
+    <Style x:Key="Caption2" TargetType="Label">
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="LineHeight" Value="1.33" />
+        <Setter Property="TextColor" Value="{DynamicResource ThemeTextMuted}" />
+    </Style>
+    <Style x:Key="Caption1" TargetType="Label" BasedOn="{StaticResource Caption2}">
+        <Setter Property="FontSize" Value="13" />
+    </Style>
+    <Style x:Key="Caption1Strong" TargetType="Label" BasedOn="{StaticResource Caption1}">
+        <Setter Property="FontFamily" Value="OpenSansSemibold" />
+    </Style>
+    <Style x:Key="Body2" TargetType="Label">
+        <Setter Property="FontSize" Value="15" />
+        <Setter Property="LineHeight" Value="1.33" />
+    </Style>
+    <Style x:Key="Body2Strong" TargetType="Label" BasedOn="{StaticResource Body2}">
+        <Setter Property="FontFamily" Value="OpenSansSemibold" />
+    </Style>
+    <Style x:Key="Body1" TargetType="Label">
+        <Setter Property="FontSize" Value="17" />
+        <Setter Property="LineHeight" Value="1.29" />
+    </Style>
+    <Style x:Key="Body1Strong" TargetType="Label" BasedOn="{StaticResource Body1}">
+        <Setter Property="FontFamily" Value="OpenSansSemibold" />
+    </Style>
+    <Style x:Key="Title3" TargetType="Label" BasedOn="{StaticResource SectionTitle}">
+        <Setter Property="FontSize" Value="20" />
+    </Style>
+    <Style x:Key="Title2" TargetType="Label" BasedOn="{StaticResource SectionTitle}">
+        <Setter Property="FontSize" Value="22" />
+    </Style>
+    <Style x:Key="Title1" TargetType="Label" BasedOn="{StaticResource SectionTitle}">
+        <Setter Property="FontSize" Value="28" />
+    </Style>
+    <Style x:Key="LargeTitle" TargetType="Label" BasedOn="{StaticResource SectionTitle}">
+        <Setter Property="FontSize" Value="34" />
+    </Style>
+    <Style x:Key="Display" TargetType="Label" BasedOn="{StaticResource SectionTitle}">
+        <Setter Property="FontSize" Value="60" />
+    </Style>
+
+    <sf:LabelStyle x:Key="lightThemeLabelStyle"
+                   TextColor="{DynamicResource ThemeTextPrimary}"
+                   FontSize="{OnIdiom 18, Desktop=24}" />
+    <sf:LabelStyle x:Key="darkThemeLabelStyle"
+                   TextColor="{DynamicResource ThemeTextPrimary}"
+                   FontSize="{OnIdiom 18, Desktop=24}" />
+    <Style TargetType="sf:SfTextInputLayout">
+        <Setter Property="ContainerType" Value="Outlined" />
+        <Setter Property="ContainerBackground" Value="Transparent" />
+        <Setter Property="Stroke" Value="{DynamicResource ThemeBorderDefault}" />
+        <Setter Property="HintLabelStyle" Value="{StaticResource lightThemeLabelStyle}" />
+    </Style>
 
     <Style TargetType="BoxView" x:Key="ShimmerCustomViewStyle">
-        <Setter Property="BackgroundColor" Value="Gray" />
+        <Setter Property="BackgroundColor" Value="{DynamicResource ThemeSurfaceMuted}" />
         <Setter Property="HorizontalOptions" Value="Fill" />
         <Setter Property="VerticalOptions" Value="Center" />
     </Style>
-  
+
     <Style TargetType="pullToRefresh:SfPullToRefresh">
-        <Setter Property="TransitionMode" Value="SlideOnTop"/>
-        <Setter Property="PullingThreshold" Value="100"/>
-        <Setter Property="ProgressColor" Value="{StaticResource Primary}"/>
+        <Setter Property="TransitionMode" Value="SlideOnTop" />
+        <Setter Property="PullingThreshold" Value="100" />
+        <Setter Property="ProgressColor" Value="{DynamicResource ThemeActionPrimary}" />
     </Style>
 
 </ResourceDictionary>

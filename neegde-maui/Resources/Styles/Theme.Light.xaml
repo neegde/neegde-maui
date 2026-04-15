@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+
+    <Color x:Key="ThemeSurfaceBase">#F4F5FA</Color>
+    <Color x:Key="ThemeSurfaceRaised">#FFFFFF</Color>
+    <Color x:Key="ThemeSurfaceMuted">#EBEEF5</Color>
+    <Color x:Key="ThemeSurfaceContrast">#0F1117</Color>
+
+    <Color x:Key="ThemeTextPrimary">#11131A</Color>
+    <Color x:Key="ThemeTextSecondary">#464B59</Color>
+    <Color x:Key="ThemeTextMuted">#6A7182</Color>
+    <Color x:Key="ThemeTextOnAccent">#FFFFFF</Color>
+
+    <Color x:Key="ThemeBorderDefault">#D9DEEA</Color>
+    <Color x:Key="ThemeBorderStrong">#C0C8DB</Color>
+    <Color x:Key="ThemeActionPrimary">#6C5CE7</Color>
+    <Color x:Key="ThemeActionPrimaryHover">#7A6AF0</Color>
+    <Color x:Key="ThemeActionGhost">#E6EAFE</Color>
+
+    <Color x:Key="ThemeSuccess">#2EAD67</Color>
+    <Color x:Key="ThemeWarning">#D68B1E</Color>
+    <Color x:Key="ThemeDanger">#D8545A</Color>
+
+    <SolidColorBrush x:Key="ThemeSurfaceBaseBrush" Color="{StaticResource ThemeSurfaceBase}" />
+    <SolidColorBrush x:Key="ThemeSurfaceRaisedBrush" Color="{StaticResource ThemeSurfaceRaised}" />
+    <SolidColorBrush x:Key="ThemeSurfaceMutedBrush" Color="{StaticResource ThemeSurfaceMuted}" />
+    <SolidColorBrush x:Key="ThemeSurfaceContrastBrush" Color="{StaticResource ThemeSurfaceContrast}" />
+    <SolidColorBrush x:Key="ThemeTextPrimaryBrush" Color="{StaticResource ThemeTextPrimary}" />
+    <SolidColorBrush x:Key="ThemeTextSecondaryBrush" Color="{StaticResource ThemeTextSecondary}" />
+    <SolidColorBrush x:Key="ThemeTextMutedBrush" Color="{StaticResource ThemeTextMuted}" />
+    <SolidColorBrush x:Key="ThemeBorderDefaultBrush" Color="{StaticResource ThemeBorderDefault}" />
+    <SolidColorBrush x:Key="ThemeBorderStrongBrush" Color="{StaticResource ThemeBorderStrong}" />
+    <SolidColorBrush x:Key="ThemeActionPrimaryBrush" Color="{StaticResource ThemeActionPrimary}" />
+
+    <!-- Legacy aliases for existing styles -->
+    <Color x:Key="LightBackground">#F4F5FA</Color>
+    <Color x:Key="DarkBackground">#0B0D12</Color>
+    <Color x:Key="LightSecondaryBackground">#EBEEF5</Color>
+    <Color x:Key="DarkSecondaryBackground">#171A23</Color>
+    <Color x:Key="DarkOnLightBackground">#11131A</Color>
+    <Color x:Key="LightOnDarkBackground">#D7DBE8</Color>
+    <Color x:Key="Primary">#6C5CE7</Color>
+    <Color x:Key="Secondary">#E6EAFE</Color>
+    <Color x:Key="SecondaryDarkText">#464B59</Color>
+    <Color x:Key="PrimaryDark">#7A6AF0</Color>
+    <Color x:Key="PrimaryDarkText">#FFFFFF</Color>
+    <Color x:Key="Tertiary">#0F1117</Color>
+</ResourceDictionary>

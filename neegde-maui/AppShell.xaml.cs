@@ -7,9 +7,12 @@ public partial class AppShell : Shell
         InitializeComponent();
     }
 
+    void OnSystemTheme(object? sender, EventArgs e) =>
+        (Application.Current as App)?.SetThemeMode("system");
+
     void OnLightTheme(object? sender, EventArgs e) =>
-        Application.Current!.UserAppTheme = AppTheme.Light;
+        (Application.Current as App)?.SetThemeMode("light");
 
     void OnDarkTheme(object? sender, EventArgs e) =>
-        Application.Current!.UserAppTheme = AppTheme.Dark;
+        (Application.Current as App)?.SetThemeMode("dark");
 }

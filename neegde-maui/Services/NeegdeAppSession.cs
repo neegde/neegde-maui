@@ -13,6 +13,9 @@ public sealed partial class NeegdeAppSession : ObservableObject
 {
     readonly SemaphoreSlim _sessionGate = new(1, 1);
     readonly Dictionary<string, int> _topicIdByTorrentId = new(StringComparer.OrdinalIgnoreCase);
+    readonly List<LikedTrackRow> _likedQueue = new();
+    int _likedQueueIndex = -1;
+    bool _isLikedQueueMode;
     public NeegdeTorrentClient Torrents { get; }
 
     RutrackerClient _rutracker;
@@ -96,11 +99,17 @@ public sealed partial class NeegdeAppSession : ObservableObject
         }
     }
 
-    public async Task PlayFileAsync(ITorrentManagerFile file, CancellationToken cancellationToken = default)
+    public async Task PlayFileAsync(
+        ITorrentManagerFile file,
+        CancellationToken cancellationToken = default,
+        bool keepLikedQueueMode = false)
     {
         await _sessionGate.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
+            if (!keepLikedQueueMode)
+                ResetLikedQueueMode();
+
             var activeTorrent = ActiveTorrent ?? throw new InvalidOperationException("Нет активной раздачи.");
             var targetTorrent = activeTorrent;
             if (Torrents.TryFindHandleForFile(file, out var byReference))
@@ -166,6 +175,12 @@ public sealed partial class NeegdeAppSession : ObservableObject
     [RelayCommand]
     public async Task PlayNextAsync(CancellationToken cancellationToken = default)
     {
+        if (_isLikedQueueMode)
+        {
+            if (await TryPlayLikedByOffsetAsync(+1, cancellationToken).ConfigureAwait(false))
+                return;
+        }
+
         if (Queue.Count == 0 || CurrentTrack is null)
             return;
         var idx = Queue.IndexOf(CurrentTrack);
@@ -177,6 +192,12 @@ public sealed partial class NeegdeAppSession : ObservableObject
     [RelayCommand]
     public async Task PlayPreviousAsync(CancellationToken cancellationToken = default)
     {
+        if (_isLikedQueueMode)
+        {
+            if (await TryPlayLikedByOffsetAsync(-1, cancellationToken).ConfigureAwait(false))
+                return;
+        }
+
         if (Queue.Count == 0 || CurrentTrack is null)
             return;
         var idx = Queue.IndexOf(CurrentTrack);
@@ -185,12 +206,30 @@ public sealed partial class NeegdeAppSession : ObservableObject
         await PlayFileAsync(Queue[idx - 1], cancellationToken).ConfigureAwait(false);
     }
 
-    public async Task PlayLikedFromActiveQueueAsync(string infoHash, string filePath, int? topicId, CancellationToken cancellationToken = default)
+    public async Task PlayLikedFromActiveQueueAsync(
+        string infoHash,
+        string filePath,
+        int? topicId,
+        IReadOnlyList<LikedTrackRow>? likedQueue = null,
+        CancellationToken cancellationToken = default)
     {
         if (string.IsNullOrWhiteSpace(infoHash))
             throw new InvalidOperationException("Некорректный идентификатор раздачи.");
         if (string.IsNullOrWhiteSpace(filePath))
             throw new InvalidOperationException("Некорректный путь трека.");
+
+        var queueSnapshot = await ResolveLikedQueueAsync(likedQueue, cancellationToken).ConfigureAwait(false);
+        if (queueSnapshot.Count == 0)
+            throw new InvalidOperationException("Лайкнутые треки отсутствуют.");
+
+        var likedIndex = FindLikedIndex(queueSnapshot, infoHash, filePath);
+        if (likedIndex < 0)
+            throw new InvalidOperationException("Трек не найден в списке лайков.");
+
+        _likedQueue.Clear();
+        _likedQueue.AddRange(queueSnapshot);
+        _likedQueueIndex = likedIndex;
+        _isLikedQueueMode = true;
 
         if (!Torrents.TryFindHandleForTrack(infoHash, filePath, out var likedHandle))
         {
@@ -225,7 +264,7 @@ public sealed partial class NeegdeAppSession : ObservableObject
         if (match is null)
             throw new InvalidOperationException("Трек не найден в выбранной раздаче.");
 
-        await PlayFileAsync(match, cancellationToken).ConfigureAwait(false);
+        await PlayFileAsync(match, cancellationToken, keepLikedQueueMode: true).ConfigureAwait(false);
     }
 
     public void NotifyPlaybackPosition(long positionBytes)
@@ -408,5 +447,85 @@ public sealed partial class NeegdeAppSession : ObservableObject
     {
         c = char.ToUpperInvariant(c);
         return (c >= 'A' && c <= 'Z') || (c >= '2' && c <= '7');
+    }
+
+    async Task<IReadOnlyList<LikedTrackRow>> ResolveLikedQueueAsync(IReadOnlyList<LikedTrackRow>? likedQueue, CancellationToken cancellationToken)
+    {
+        if (likedQueue is not null)
+            return likedQueue;
+
+        var likesStore = neegde_maui.NeegdeMauiServices.Get<LikedTracksStore>();
+        return await likesStore.GetAllAsync(cancellationToken).ConfigureAwait(false);
+    }
+
+    static int FindLikedIndex(IReadOnlyList<LikedTrackRow> rows, string infoHash, string filePath)
+    {
+        for (var i = 0; i < rows.Count; i++)
+        {
+            var row = rows[i];
+            if (string.Equals(row.InfoHash, infoHash, StringComparison.OrdinalIgnoreCase)
+                && PathsEqual(row.FilePath, filePath))
+            {
+                return i;
+            }
+        }
+
+        return -1;
+    }
+
+    async Task<bool> TryPlayLikedByOffsetAsync(int step, CancellationToken cancellationToken)
+    {
+        if (!_isLikedQueueMode)
+            return false;
+
+        var queueSnapshot = await ResolveLikedQueueAsync(_likedQueue, cancellationToken).ConfigureAwait(false);
+        if (queueSnapshot.Count == 0)
+        {
+            ResetLikedQueueMode();
+            await UpdateStateAsync(() => StatusMessage = "Лайкнутые треки отсутствуют.").ConfigureAwait(false);
+            return false;
+        }
+
+        _likedQueue.Clear();
+        _likedQueue.AddRange(queueSnapshot);
+
+        var currentInfoHash = ActiveTorrent?.Id ?? string.Empty;
+        var currentFilePath = CurrentTrack?.Path ?? string.Empty;
+        var currentIndex = FindLikedIndex(queueSnapshot, currentInfoHash, currentFilePath);
+        if (currentIndex < 0)
+            currentIndex = _likedQueueIndex;
+
+        if (currentIndex < 0)
+            currentIndex = step > 0 ? -1 : 0;
+
+        var candidate = currentIndex + step;
+        while (candidate >= 0 && candidate < queueSnapshot.Count)
+        {
+            var row = queueSnapshot[candidate];
+            try
+            {
+                await PlayLikedFromActiveQueueAsync(
+                    row.InfoHash,
+                    row.FilePath,
+                    row.TopicId,
+                    queueSnapshot,
+                    cancellationToken).ConfigureAwait(false);
+                return true;
+            }
+            catch
+            {
+                candidate += step;
+            }
+        }
+
+        await UpdateStateAsync(() => StatusMessage = "Больше лайкнутых треков нет.").ConfigureAwait(false);
+        return false;
+    }
+
+    void ResetLikedQueueMode()
+    {
+        _likedQueue.Clear();
+        _likedQueueIndex = -1;
+        _isLikedQueueMode = false;
     }
 }

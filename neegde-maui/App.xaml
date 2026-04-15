@@ -7,9 +7,14 @@
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="Resources/Styles/Colors.xaml" />
+                <ResourceDictionary Source="Resources/Styles/Tokens.xaml" />
                 <ResourceDictionary Source="Resources/Styles/Styles.xaml" />
                 <ResourceDictionary Source="Resources/Styles/AppStyles.xaml" />
             </ResourceDictionary.MergedDictionaries>
+            <ResourceDictionary x:Key="ThemeLightDictionary"
+                                Source="Resources/Styles/Theme.Light.xaml" />
+            <ResourceDictionary x:Key="ThemeDarkDictionary"
+                                Source="Resources/Styles/Theme.Dark.xaml" />
         </ResourceDictionary>
     </Application.Resources>
 </Application>

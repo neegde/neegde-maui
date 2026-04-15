@@ -9,36 +9,39 @@
 
     <ShellContent
         Title="Поиск"
-        Icon="{StaticResource IconProjects}"
+        Icon="{StaticResource IconSearch}"
         ContentTemplate="{DataTemplate pages:SearchPage}"
         Route="search" />
 
     <ShellContent
         Title="Треки"
-        Icon="{StaticResource IconDashboard}"
+        Icon="{StaticResource IconTracks}"
         ContentTemplate="{DataTemplate pages:TorrentTracksPage}"
         Route="tracks" />
 
     <ShellContent
         Title="Плеер"
+        Icon="{StaticResource IconPlayer}"
         ContentTemplate="{DataTemplate pages:PlayerPage}"
         Route="player" />
 
     <ShellContent
         Title="Библиотека"
-        Icon="{StaticResource IconMeta}"
+        Icon="{StaticResource IconLibrary}"
         ContentTemplate="{DataTemplate pages:LibraryPage}"
         Route="library" />
 
     <ShellContent
         Title="Настройки"
+        Icon="{StaticResource IconSettings}"
         ContentTemplate="{DataTemplate pages:SettingsPage}"
         Route="settings" />
 
     <Shell.FlyoutFooter>
-        <Grid Padding="15" ColumnDefinitions="*,*" ColumnSpacing="8">
-            <Button Text="Светлая" Clicked="OnLightTheme" />
-            <Button Grid.Column="1" Text="Тёмная" Clicked="OnDarkTheme" />
+        <Grid Padding="16" ColumnDefinitions="Auto,*,*" ColumnSpacing="8">
+            <ImageButton Source="{StaticResource IconThemeSystem}" BackgroundColor="Transparent" Clicked="OnSystemTheme" />
+            <Button Grid.Column="1" Text="Светлая" Style="{StaticResource SecondaryButton}" Clicked="OnLightTheme" />
+            <Button Grid.Column="2" Text="Тёмная" Style="{StaticResource SecondaryButton}" Clicked="OnDarkTheme" />
         </Grid>
     </Shell.FlyoutFooter>
 </Shell>

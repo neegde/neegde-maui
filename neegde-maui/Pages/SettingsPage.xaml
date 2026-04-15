@@ -1,26 +1,74 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:neegde_maui.Controls"
              x:Class="neegde_maui.Pages.SettingsPage"
              Title="Настройки">
-    <ScrollView Padding="16">
-        <VerticalStackLayout Spacing="16">
-            <Label Text="Rutracker" FontAttributes="Bold" FontSize="18" />
-            <Entry x:Name="MirrorEntry" Placeholder="https://rutracker.org/forum/" />
-            <Entry x:Name="ProxyEntry" Placeholder="HTTP-прокси (host:port), пусто = нет" />
-            <Entry x:Name="UserEntry" Placeholder="Логин" />
-            <Entry x:Name="PassEntry" Placeholder="Пароль" IsPassword="True" />
-            <Button Text="Войти на Rutracker" Clicked="OnLoginClicked" />
-            <Button Text="Войти через WebView (капча)" Clicked="OnWebLoginClicked" />
-            <Label x:Name="LoginStatus" TextColor="{StaticResource Gray500}" />
+    <Grid RowDefinitions="*,Auto">
+        <ScrollView Grid.Row="0"
+                    Padding="{StaticResource LayoutPadding}">
+            <VerticalStackLayout Spacing="{StaticResource Space4}">
+                <Border Style="{StaticResource CardStyle}">
+                    <VerticalStackLayout Spacing="{StaticResource Space2}">
+                        <Label Text="Настройки"
+                               Style="{StaticResource PageTitle}" />
+                        <Label Text="Параметры Rutracker, прокси и локального кэша."
+                               Style="{StaticResource MutedText}" />
+                    </VerticalStackLayout>
+                </Border>
 
-            <Label Text="Кэш" FontAttributes="Bold" FontSize="18" Margin="0,16,0,0" />
-            <HorizontalStackLayout Spacing="12">
-                <Label Text="Лимит, МиБ" VerticalOptions="Center" />
-                <Stepper x:Name="CacheStepper" Minimum="50" Maximum="8192" Increment="50" ValueChanged="OnCacheChanged" />
-                <Label x:Name="CacheLabel" VerticalOptions="Center" />
-            </HorizontalStackLayout>
-            <Label x:Name="DataPathLabel" FontSize="12" TextColor="{StaticResource Gray500}" />
-        </VerticalStackLayout>
-    </ScrollView>
+                <Border Style="{StaticResource CardStyle}">
+                    <VerticalStackLayout Spacing="{StaticResource Space3}">
+                        <Label Text="Rutracker"
+                               Style="{StaticResource SectionTitle}" />
+                        <Entry x:Name="MirrorEntry"
+                               Style="{StaticResource SearchEntryStyle}"
+                               Placeholder="https://rutracker.org/forum/" />
+                        <Entry x:Name="ProxyEntry"
+                               Style="{StaticResource SearchEntryStyle}"
+                               Placeholder="HTTP-прокси (host:port), пусто = нет" />
+                        <Entry x:Name="UserEntry"
+                               Style="{StaticResource SearchEntryStyle}"
+                               Placeholder="Логин" />
+                        <Entry x:Name="PassEntry"
+                               Style="{StaticResource SearchEntryStyle}"
+                               Placeholder="Пароль"
+                               IsPassword="True" />
+                        <HorizontalStackLayout Spacing="{StaticResource Space2}">
+                            <Button Text="Войти"
+                                    Style="{StaticResource PrimaryButton}"
+                                    Clicked="OnLoginClicked" />
+                            <Button Text="WebView"
+                                    Style="{StaticResource SecondaryButton}"
+                                    Clicked="OnWebLoginClicked" />
+                        </HorizontalStackLayout>
+                        <Label x:Name="LoginStatus"
+                               Style="{StaticResource MutedText}" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border Style="{StaticResource CardStyle}">
+                    <VerticalStackLayout Spacing="{StaticResource Space3}">
+                        <Label Text="Кэш"
+                               Style="{StaticResource SectionTitle}" />
+                        <HorizontalStackLayout Spacing="{StaticResource Space3}">
+                            <Label Text="Лимит, МиБ"
+                                   VerticalOptions="Center" />
+                            <Stepper x:Name="CacheStepper"
+                                     Minimum="50"
+                                     Maximum="8192"
+                                     Increment="50"
+                                     ValueChanged="OnCacheChanged" />
+                            <Label x:Name="CacheLabel"
+                                   VerticalOptions="Center" />
+                        </HorizontalStackLayout>
+                        <Label x:Name="DataPathLabel"
+                               Style="{StaticResource MutedText}" />
+                    </VerticalStackLayout>
+                </Border>
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <controls:MiniPlayerView Grid.Row="1" />
+    </Grid>
 </ContentPage>

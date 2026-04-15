@@ -36,10 +36,15 @@ public sealed class NeegdeTorrentClient : IAsyncDisposable
             return;
 
         Directory.CreateDirectory(_downloadsRoot);
+        var cacheRoot = Path.Combine(_downloadsRoot, ".cache");
+        Directory.CreateDirectory(cacheRoot);
 
         var port = GetFreeTcpPort();
         var settings = new EngineSettingsBuilder
         {
+            // На Android дефолтный CacheDirectory может резолвиться в "/cache".
+            // Явно направляем все internal cache-файлы в app-private директорию.
+            CacheDirectory = cacheRoot,
             HttpStreamingPrefix = $"http://127.0.0.1:{port}/",
         }.ToSettings();
 
