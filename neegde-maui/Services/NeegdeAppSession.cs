@@ -299,8 +299,6 @@ public sealed partial class NeegdeAppSession : ObservableObject
         if (hasDifferentContext)
             await UpdateStateAsync(() => CurrentCoverUrl = null).ConfigureAwait(false);
 
-        // При выборе из лайков всегда актуализируем очередь от раздачи трека.
-        // Это гарантирует, что контекст старой раздачи полностью сброшен.
         var files = Torrents.ListAudioFiles(likedHandle);
         if (hasDifferentContext || Queue.Count == 0 || CurrentTrack is null)
         {
@@ -397,9 +395,7 @@ public sealed partial class NeegdeAppSession : ObservableObject
             await Torrents.DeactivateAsync(previous, cancellationToken).ConfigureAwait(false);
         }
         catch
-        {
-            // Старая раздача уже могла быть остановлена ранее, не блокируем старт новой.
-        }
+        { }
     }
 
     void RememberTopicId(NeegdeTorrentHandle handle, int topicId)
@@ -507,7 +503,6 @@ public sealed partial class NeegdeAppSession : ObservableObject
                 continue;
             }
 
-            // Base32 infohash (legacy btih format).
             if (token.Length == 32 && token.All(IsBase32Char))
             {
                 xtParts.Add($"urn:btih:{token}");
@@ -684,8 +679,6 @@ public sealed partial class NeegdeAppSession : ObservableObject
             await Torrents.PreparePlaybackUriAsync(activeTorrent, next, cancellationToken).ConfigureAwait(false);
         }
         catch
-        {
-            // Prefetch best effort only.
-        }
+        { }
     }
 }

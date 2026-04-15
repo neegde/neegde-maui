@@ -110,8 +110,6 @@ public partial class PlayerPage : ContentPage
         MainThread.BeginInvokeOnMainThread(() =>
         {
             _duration = GetPlayerDuration();
-            // На некоторых платформах ShouldAutoPlay не всегда стартует поток сразу.
-            // Явно дергаем Play после открытия источника.
             _playMethod?.Invoke(Player, null);
             _isPlaying = true;
             Session.NotifyPlaybackDuration(_duration.Ticks);

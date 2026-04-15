@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/now_playing_root"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="12dp"
+    android:gravity="center_horizontal"
+    android:background="@color/neegde_widget_background">
+
+    <TextView
+        android:id="@+id/now_playing_title"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:textColor="@color/neegde_widget_text_primary"
+        android:textSize="16sp"
+        android:textStyle="bold"
+        android:text="Now Playing" />
+
+    <TextView
+        android:id="@+id/now_playing_status"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:gravity="center"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:textColor="@color/neegde_widget_text_secondary"
+        android:textSize="12sp"
+        android:text="Status" />
+
+    <TextView
+        android:id="@+id/now_playing_timeline"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:gravity="center"
+        android:maxLines="1"
+        android:textColor="@color/neegde_widget_text_secondary"
+        android:textSize="12sp"
+        android:text="0:00 / 0:00" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:gravity="center"
+        android:orientation="horizontal">
+
+        <Button
+            android:id="@+id/now_playing_prev"
+            android:layout_width="40dp"
+            android:layout_height="36dp"
+            android:layout_marginEnd="4dp"
+            android:text="&lt;&lt;"
+            android:textAllCaps="false"
+            android:textColor="@color/neegde_widget_action_ghost_text"
+            android:backgroundTint="@color/neegde_widget_action_ghost" />
+
+        <Button
+            android:id="@+id/now_playing_seek_back"
+            android:layout_width="46dp"
+            android:layout_height="36dp"
+            android:layout_marginEnd="4dp"
+            android:text="-10"
+            android:textAllCaps="false"
+            android:textColor="@color/neegde_widget_action_ghost_text"
+            android:backgroundTint="@color/neegde_widget_action_ghost" />
+
+        <Button
+            android:id="@+id/now_playing_play_pause"
+            android:layout_width="42dp"
+            android:layout_height="42dp"
+            android:layout_marginEnd="4dp"
+            android:text="||"
+            android:textAllCaps="false"
+            android:textColor="@android:color/white"
+            android:textStyle="bold"
+            android:backgroundTint="@color/neegde_widget_action_primary" />
+
+        <Button
+            android:id="@+id/now_playing_seek_forward"
+            android:layout_width="46dp"
+            android:layout_height="36dp"
+            android:layout_marginEnd="4dp"
+            android:text="+10"
+            android:textAllCaps="false"
+            android:textColor="@color/neegde_widget_action_ghost_text"
+            android:backgroundTint="@color/neegde_widget_action_ghost" />
+
+        <Button
+            android:id="@+id/now_playing_next"
+            android:layout_width="40dp"
+            android:layout_height="36dp"
+            android:text="&gt;&gt;"
+            android:textAllCaps="false"
+            android:textColor="@color/neegde_widget_action_ghost_text"
+            android:backgroundTint="@color/neegde_widget_action_ghost" />
+    </LinearLayout>
+
+</LinearLayout>

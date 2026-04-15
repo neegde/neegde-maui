@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="neegde_widget_background">#141416</color>
+    <color name="neegde_widget_text_primary">#F5F7FF</color>
+    <color name="neegde_widget_text_secondary">#B8B8BE</color>
+    <color name="neegde_widget_action_primary">#FF8A1F</color>
+    <color name="neegde_widget_action_ghost">#2A2521</color>
+    <color name="neegde_widget_action_ghost_text">#F5F7FF</color>
+</resources>

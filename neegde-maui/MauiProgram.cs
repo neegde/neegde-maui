@@ -35,11 +35,14 @@ public static class MauiProgram
         builder.Services.AddSingleton(_ => new NeegdeTorrentClient(torrentRoot));
         builder.Services.AddSingleton<NeegdeAppSession>();
         builder.Services.AddSingleton<LikedTracksStore>();
+        builder.Services.AddSingleton<MediaNowPlayingService>();
+        builder.Services.AddSingleton<IMediaNowPlayingService>(sp => sp.GetRequiredService<MediaNowPlayingService>());
 
         var app = builder.Build();
         NeegdeMauiServices.Provider = app.Services;
         var session = app.Services.GetRequiredService<NeegdeAppSession>();
         session.MaxCacheMegabytes = Preferences.Get("cache_mib", 1024);
+        _ = app.Services.GetRequiredService<MediaNowPlayingService>();
 
         return app;
     }
